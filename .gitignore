@@ -1,0 +1,22 @@
+# Dependencias y compilación
+node_modules/
+dist/
+*.tsbuildinfo
+vite.config.js
+vite.config.d.ts
+
+# Configuración local y secretos
+.env
+.env.*
+!.env.example
+
+# Archivos locales y temporales
+*.log
+.sites-runtime/
+backups/
+tools/
+
+# Entregables binarios reproducibles
+UniTrack-App-portable/
+UniTrack-App-portable.zip
+UniTrack-Wireframes-Figma.zip
