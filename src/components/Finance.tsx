@@ -147,10 +147,12 @@ export default function Finance({ userId, career, scholarship, scholarshipPercen
 
           <label className="field"><span>{summer ? 'Forma de pago' : 'Número de mensualidades'}</span>{summer ? <input value="Pago único (verano)" disabled readOnly /> : <input type="number" min="1" max="12" value={installments} onChange={(e) => setInstallments(Number(e.target.value))} />}</label>
 
-          <div className="finance-pair">
+          {!summer && (
+            <div className="finance-pair">
             <label className="field"><span>Reinscripción <b className={`price-chip${enrollment.confirmed ? ' is-confirmed' : ''}`}>{enrollment.confirmed ? 'Confirmado' : 'Estimado'}</b></span><input type="number" min="0" value={enrollment.value} onChange={(e) => confirm(projected, { enrollment: whole(e.target.value) })} /></label>
             <label className="field"><span>Trámites <b className={`price-chip${services.confirmed ? ' is-confirmed' : ''}`}>{services.confirmed ? 'Confirmado' : 'Estimado'}</b></span><input type="number" min="0" value={services.value} onChange={(e) => confirm(projected, { services: whole(e.target.value) })} /></label>
           </div>
+          )}
 
           <label className="check-row"><input type="checkbox" checked={data.insurance} onChange={(e) => save({ ...data, insurance: e.target.checked })} /><span>Incluir seguro de gastos médicos mayores ({money.format(insuranceFor(projected, data, semester))} en este periodo)</span></label>
 
@@ -168,9 +170,9 @@ export default function Finance({ userId, career, scholarship, scholarshipPercen
             <div><span>Carga académica</span><strong>{credits} créditos × {money.format(price.value)}{totals.noBeca > 0 && ` · ${formatCredits(totals.noBeca)} cr. de talleres sin beca`}</strong><b>{money.format(totals.tuition)}</b></div>
             <div className="discount"><span>Descuento por beca ({discountPercent}%)</span><b>− {money.format(totals.discount)}</b></div>
             <div className="total"><span>Colegiatura con beca</span><b>{money.format(totals.netTuition)}</b></div>
-            <div><span>Reinscripción</span><b>{money.format(enrollment.value)}</b></div>
-            {totals.enrollmentDiscount > 0 && <div className="discount"><span>Descuento en reinscripción ({discountPercent}%)</span><b>− {money.format(totals.enrollmentDiscount)}</b></div>}
-            <div><span>Trámites y servicios</span><b>{money.format(services.value)}</b></div>
+            {!summer && <div><span>Reinscripción</span><b>{money.format(enrollment.value)}</b></div>}
+            {!summer && totals.enrollmentDiscount > 0 && <div className="discount"><span>Descuento en reinscripción ({discountPercent}%)</span><b>− {money.format(totals.enrollmentDiscount)}</b></div>}
+            {!summer && <div><span>Trámites y servicios</span><b>{money.format(services.value)}</b></div>}
             {insurance > 0 && <div><span>Seguro de gastos médicos</span><b>{money.format(insurance)}</b></div>}
             <div className="total"><span>Total del periodo</span><b>{money.format(totals.total)}</b></div>
           </div>

@@ -1,5 +1,5 @@
 interface IconProps {
-  name: 'plan' | 'progress' | 'calendar' | 'finance' | 'help' | 'user' | 'logout' | 'close' | 'menu' | 'arrow-left' | 'save' | 'undo' | 'chevron' | 'chevron-left' | 'chevron-right' | 'info' | 'eye' | 'eye-off' | 'sidebar' | 'alert' | 'check' | 'edit' | 'chevron-up'
+  name: 'plan' | 'progress' | 'calendar' | 'finance' | 'help' | 'logout' | 'close' | 'undo' | 'chevron' | 'chevron-left' | 'chevron-right' | 'info' | 'eye' | 'eye-off' | 'sidebar' | 'alert' | 'check' | 'edit' | 'chevron-up'
   size?: number
 }
 
@@ -9,12 +9,8 @@ const paths: Record<IconProps['name'], React.ReactNode> = {
   calendar: <><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M7 14h.01M12 14h.01M17 14h.01M7 18h.01M12 18h.01"/></>,
   finance: <><path d="M4 4h16v16H4z"/><path d="M8 8h8M8 12h2M14 12h2M8 16h2M14 16h2"/></>,
   help: <><circle cx="12" cy="12" r="9"/><path d="M9.7 9a2.5 2.5 0 1 1 3.4 2.33c-.8.35-1.1.95-1.1 1.67M12 17h.01"/></>,
-  user: <><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></>,
   logout: <><path d="M10 5H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h5M14 8l4 4-4 4M18 12H8"/></>,
   close: <path d="m6 6 12 12M18 6 6 18"/>,
-  menu: <path d="M4 7h16M4 12h16M4 17h16"/>,
-  'arrow-left': <path d="m15 18-6-6 6-6M9 12h11"/>,
-  save: <><path d="M5 3h12l3 3v15H4V4a1 1 0 0 1 1-1Z"/><path d="M8 3v6h8V3M8 21v-8h8v8"/></>,
   undo: <><path d="M9 7 4 12l5 5"/><path d="M20 17a7 7 0 0 0-7-7H4"/></>,
   chevron: <path d="m8 10 4 4 4-4"/>,
   'chevron-up': <path d="m8 14 4-4 4 4"/>,

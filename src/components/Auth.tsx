@@ -72,7 +72,6 @@ export default function Auth({ onAuthenticated }: AuthProps) {
   const [email, setEmail] = useState(DEMO_USER.email)
   const [password, setPassword] = useState(DEMO_USER.password)
   const [loginError, setLoginError] = useState('')
-  const [loading, setLoading] = useState(false)
   const [confirmation, setConfirmation] = useState('')
   const [form, setForm] = useState(initialForm)
   const [errors, setErrors] = useState<FieldErrors>({})

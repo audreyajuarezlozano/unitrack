@@ -1,11 +1,13 @@
 import { useState } from 'react'
 import type { CSSProperties } from 'react'
-import { BLOCK_LABELS, courseKind, displayName, periodLabel, isSummer, KIND_LABELS, lastPendingSemester, englishCount, ENGLISH_REQUIRED, formatCredits, STATUS_LABELS as ALL_STATUS_LABELS, totalsByKind } from '../plan'
+import { BLOCK_LABELS, courseCode, courseKind, displayName, periodLabel, isSummer, KIND_LABELS, lastPendingSemester, englishCount, ENGLISH_REQUIRED, formatCredits, STATUS_LABELS as ALL_STATUS_LABELS, totalsByKind } from '../plan'
 import type { Course, CourseStatus } from '../types'
 import type { CourseKind } from '../plan'
 import Icon from './Icon'
 
 export interface ProgressProps {
+  showCodes: boolean
+  onShowCodesChange: (show: boolean) => void
   courses: Course[]
   semester: number
   /** Semestres que tiene el plan (incluye los vacíos que el alumno agregó). */
@@ -18,7 +20,7 @@ const STATUS_LABELS: Record<CourseStatus, string> = {
   pendiente: 'Pendientes',
 }
 
-export function Progress({ courses, semester, planLength }: ProgressProps) {
+export function Progress({ showCodes, onShowCodesChange, courses, semester, planLength }: ProgressProps) {
   const [openKinds, setOpenKinds] = useState<Set<CourseKind>>(new Set())
   const toggleKind = (kind: CourseKind) => setOpenKinds((current) => {
     const next = new Set(current)
@@ -75,6 +77,7 @@ export function Progress({ courses, semester, planLength }: ProgressProps) {
       <section className="progress-kinds" aria-labelledby="kinds-title">
         <div className="section-heading">
           <h2 id="kinds-title">Avance por categoría</h2>
+          <label className="check-row"><input type="checkbox" checked={showCodes} onChange={(event) => onShowCodesChange(event.target.checked)} /><span>Mostrar códigos</span></label>
         </div>
         <ul className="kind-list">
           {totalsByKind(plan).map((item) => {
@@ -94,10 +97,11 @@ export function Progress({ courses, semester, planLength }: ProgressProps) {
                 {open && (
                   <div className="kind-detail" id={`kind-${item.kind}`}>
                     <table>
-                      <thead><tr><th>Materia</th><th>Periodo</th><th>Estado</th></tr></thead>
+                      <thead><tr>{showCodes && <th>Código</th>}<th>Materia</th><th>Periodo</th><th>Estado</th></tr></thead>
                       <tbody>
                         {items.map((course) => (
                           <tr key={course.id}>
+                            {showCodes && <td className="course-code">{courseCode(course) ?? '—'}</td>}
                             <td>{displayName(course)}</td>
                             <td>{periodLabel(course.plannedSemester)}</td>
                             <td><span className={`kind-status kind-status--${course.status}`}>{ALL_STATUS_LABELS[course.status]}</span></td>

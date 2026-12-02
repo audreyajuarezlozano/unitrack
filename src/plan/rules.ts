@@ -1,6 +1,6 @@
 /* Reglas del plan: seriación (materias que dependen de otras) y totales por bloque. */
 import type { Block, Course, CourseStatus } from '../types'
-import { ELECTIVE_NAMES, ENGLISH_ELECTIVES, ENGLISH_FIXED } from './courses'
+import { ELECTIVE_CODES, ELECTIVE_NAMES, ENGLISH_ELECTIVES, ENGLISH_FIXED } from './courses'
 
 /** El plan empieza con 8 semestres; el alumno puede agregar más (hasta MAX_SEMESTER) si va con retraso. */
 export const MIN_SEMESTERS = 8
@@ -55,6 +55,9 @@ export function displayName(course: Course): string {
   if (!course.elective) return course.name
   return course.choice?.trim() || ELECTIVE_NAMES[course.elective]
 }
+
+/** Código de la materia; en una electiva sale de la materia elegida (si la universidad le asigna clave). */
+export const courseCode = (course: Course): string | undefined => course.code ?? (course.choice ? ELECTIVE_CODES[course.choice] : undefined)
 
 export function prerequisitesOf(course: Course, courses: Course[]): Course[] {
   return course.prerequisites.map((id) => courses.find((item) => item.id === id)).filter((item): item is Course => Boolean(item))

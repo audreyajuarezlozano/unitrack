@@ -9,7 +9,7 @@ import Progress from './components/Progress'
 import Tutorial from './components/Tutorial'
 import UniTrackLogo from './components/UniTrackLogo'
 import { applySemesterProgress, buildPlan, planPeriods, semesterCount } from './plan'
-import { clearSession, getPlanLength, getSession, getSummers, getSidebarCollapsed, getTutorialHidden, loadSavedPlan, savePlan, seedDemoUser, setSession, setSidebarCollapsed, setPlanLength, setSummers, setTutorialHidden, updateProfile } from './lib/storage'
+import { clearSession, getPlanLength, getSession, getShowCodes, getSummers, getSidebarCollapsed, getTutorialHidden, loadSavedPlan, savePlan, seedDemoUser, setSession, setSidebarCollapsed, setPlanLength, setShowCodes, setSummers, setTutorialHidden, updateProfile } from './lib/storage'
 import type { AppView, Course, SessionUser } from './types'
 
 const samePlan = (left: Course[], right: Course[]) => JSON.stringify(left) === JSON.stringify(right)
@@ -28,6 +28,11 @@ function App() {
   const [planLength, setPlanLengthState] = useState(0)
   const [summers, setSummersState] = useState<number[]>([])
   const [collapsed, setCollapsed] = useState(getSidebarCollapsed)
+  const [showCodes, setShowCodesState] = useState(getShowCodes)
+  const changeShowCodes = (show: boolean) => {
+    setShowCodesState(show)
+    setShowCodes(show)
+  }
   const [saving, setSaving] = useState(false)
   const [reverting, setReverting] = useState(false)
   const [toast, setToast] = useState<{ kind: 'success' | 'error'; text: string } | null>(null)
@@ -173,9 +178,9 @@ function App() {
 
         <main className="content">
           {view === 'planeacion' && (
-            <Planning summers={summers} onSummersChange={changeSummers} minSemesters={planLength} onMinSemestersChange={changePlanLength} courses={courses} onCoursesChange={setCourses} onSave={handleSave} onRevert={handleRevert} isDirty={isDirty} hasSaved={Boolean(savedCourses)} saving={saving} reverting={reverting} />
+            <Planning showCodes={showCodes} onShowCodesChange={changeShowCodes} summers={summers} onSummersChange={changeSummers} minSemesters={planLength} onMinSemestersChange={changePlanLength} courses={courses} onCoursesChange={setCourses} onSave={handleSave} onRevert={handleRevert} isDirty={isDirty} hasSaved={Boolean(savedCourses)} saving={saving} reverting={reverting} />
           )}
-          {view === 'progreso' && <Progress courses={courses} semester={user.semester} planLength={planLength} />}
+          {view === 'progreso' && <Progress showCodes={showCodes} onShowCodesChange={changeShowCodes} courses={courses} semester={user.semester} planLength={planLength} />}
           {view === 'calendario' && <Calendar />}
           {view === 'finanzas' && <Finance userId={user.id} career={user.career} scholarship={user.scholarship} scholarshipPercent={user.scholarshipPercent} semester={user.semester} scholarshipBySemester={user.scholarshipBySemester} courses={courses} maxSemester={Math.max(semesterCount(courses), planLength)} periods={planPeriods(courses, summers, planLength)} />}
         </main>

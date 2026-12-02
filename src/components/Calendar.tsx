@@ -141,7 +141,6 @@ export default function Calendar() {
   }
 
   const renderEventButton = (event: UniversityEvent, compact = false) => {
-    const signal = signalMeta(event.signal)
     return (
       <button
         className={`calendar-event${compact ? ' calendar-event--compact' : ''}`}

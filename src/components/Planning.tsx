@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react'
 import type { CSSProperties, DragEvent } from 'react'
-import { BLOCK_LABELS, canPlaceIn, courseKind, isSummer, loadLimit, periodLabel, periodShortLabel, planPeriods, semesterCount, summerAfter, englishCount, ENGLISH_REQUIRED, hasEnglishVersion, KIND_LABELS, KINDS_BY_BLOCK, canSetStatus, displayName, dependentsOf, ELECTIVE_CATALOG, formatCredits, MAX_SEMESTER, MIN_SEMESTERS, prerequisitesOf, STATUS_LABELS, unmetPrerequisites } from '../plan'
+import { BLOCK_LABELS, canPlaceIn, courseCode, courseKind, isSummer, loadLimit, periodLabel, periodShortLabel, planPeriods, semesterCount, summerAfter, englishCount, ENGLISH_REQUIRED, hasEnglishVersion, KIND_LABELS, KINDS_BY_BLOCK, canSetStatus, displayName, dependentsOf, ELECTIVE_CATALOG, formatCredits, MAX_SEMESTER, MIN_SEMESTERS, prerequisitesOf, STATUS_LABELS, unmetPrerequisites } from '../plan'
 import type { Block, Course, CourseStatus, ElectiveKind } from '../types'
 import type { CourseKind } from '../plan'
 import Icon from './Icon'
 
 export interface PlanningProps {
+  showCodes: boolean
+  onShowCodesChange: (show: boolean) => void
   /** Veranos agregados (N + 0.5 = verano después del semestre N). */
   summers: number[]
   onSummersChange: (summers: number[]) => void
@@ -41,7 +43,7 @@ const ELECTIVE_TAGS: Record<ElectiveKind, string> = {
 
 const STATUSES: CourseStatus[] = ['pendiente', 'en-curso', 'cursada']
 
-export function Planning({ summers, onSummersChange, minSemesters, onMinSemestersChange, courses, onCoursesChange, onSave, onRevert, isDirty, hasSaved, saving, reverting }: PlanningProps) {
+export function Planning({ showCodes, onShowCodesChange, summers, onSummersChange, minSemesters, onMinSemestersChange, courses, onCoursesChange, onSave, onRevert, isDirty, hasSaved, saving, reverting }: PlanningProps) {
   const [view, setView] = useState<View>('detalle')
   const [hoverId, setHoverId] = useState<string | null>(null)
   const [filter, setFilter] = useState<Filter>('todas')
@@ -211,7 +213,10 @@ export function Planning({ summers, onSummersChange, minSemesters, onMinSemester
         <span className={`english-counter${english >= ENGLISH_REQUIRED ? ' is-complete' : ''}`}>
           <Icon name={english >= ENGLISH_REQUIRED ? 'check' : 'info'} size={16} />En inglés <strong>{english} de {ENGLISH_REQUIRED}</strong>
         </span>
-        <label className="check-row"><input type="checkbox" checked={hideDone} onChange={(event) => setHideDone(event.target.checked)} /><span>Ocultar cursadas</span></label>
+        <div className="planning-toolbar__checks">
+          <label className="check-row"><input type="checkbox" checked={showCodes} onChange={(event) => onShowCodesChange(event.target.checked)} /><span>Mostrar códigos</span></label>
+          <label className="check-row"><input type="checkbox" checked={hideDone} onChange={(event) => setHideDone(event.target.checked)} /><span>Ocultar cursadas</span></label>
+        </div>
       </div>
 
       {notice && (
@@ -267,7 +272,10 @@ export function Planning({ summers, onSummersChange, minSemesters, onMinSemester
                         onDragStart={(event) => onDragStart(event, course)}
                         onDragEnd={endDrag}
                       >
-                        <span className="mini-card__name">{displayName(course)}{course.english && hasEnglishVersion(course) ? ' · EN' : ''}</span>
+                        <span className="mini-card__text">
+                          <span className="mini-card__name">{displayName(course)}{course.english && hasEnglishVersion(course) ? ' · EN' : ''}</span>
+                          {showCodes && courseCode(course) && <small className="course-code">{courseCode(course)}</small>}
+                        </span>
                         <span className="mini-card__credits">{formatCredits(course.credits)}</span>
                       </article>
                     )
@@ -287,9 +295,9 @@ export function Planning({ summers, onSummersChange, minSemesters, onMinSemester
                       </header>
 
                       {course.elective ? (
-                        <ElectivePicker course={course} onChange={(choice) => update(course.id, { choice, english: false })} />
+                        <div><ElectivePicker course={course} onChange={(choice) => update(course.id, { choice, english: false })} />{showCodes && courseCode(course) && <small className="course-code">{courseCode(course)}</small>}</div>
                       ) : (
-                        <h3>{course.name}</h3>
+                        <h3>{course.name}{showCodes && courseCode(course) && <small className="course-code">{courseCode(course)}</small>}</h3>
                       )}
                       {hasEnglishVersion(course) && (
                         <label className="check-row course-card__english">

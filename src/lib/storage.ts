@@ -71,7 +71,7 @@ export function registerUser(input: RegisterInput): RegisterResult {
 
   const user: StoredUser = { ...input, id: crypto.randomUUID(), name: input.name.trim(), email, studentId }
   writeJson(USERS_KEY, [...users, user])
-  const plan = buildPlan(user.career)
+  const plan = buildDemoPlan(user.career, user.semester)
   if (plan) savePlan(user.id, plan)
   return { ok: true }
 }
@@ -162,6 +162,15 @@ export function getTutorialHidden(userId: string): boolean {
 
 export function setTutorialHidden(userId: string, hidden: boolean): void {
   writeJson(`${TUTORIAL_PREFIX}${userId}`, hidden)
+}
+
+/** Mostrar los códigos de las materias (útil para la carga de materias; apagado para no saturar la pantalla). */
+export function getShowCodes(): boolean {
+  return readJson<boolean>('unitrack:show-codes:v1', false) === true
+}
+
+export function setShowCodes(show: boolean): void {
+  writeJson('unitrack:show-codes:v1', show)
 }
 
 export function getSidebarCollapsed(): boolean {

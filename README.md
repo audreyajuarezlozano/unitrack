@@ -2,11 +2,11 @@
 
 **Sitio en vivo:** https://audreyajuarezlozano.github.io/unitrack/
 
-> Si eres una IA que va a continuar este proyecto: lee este archivo completo antes de tocar código. Las secciones siguen este orden: 1 Contexto, 2 Alcance técnico, 3 Identidad visual, 4 Stack y herramientas, 5 Mapa de archivos, 6 Flujos y vistas, 7 Ejecución y próximos pasos.
+> Si eres una IA que va a continuar este proyecto: lee este archivo completo antes de tocar código. Las secciones siguen este orden: 1 Contexto, 2 Alcance técnico, 3 Identidad visual, 4 Stack y herramientas, 5 Mapa de archivos, 6 Flujos y vistas, 7 Ejecución y cómo extenderlo.
 
 ## 1. Contexto y propósito
 
-UniTrack es un prototipo de aplicación web para estudiantes de la **Universidad Anáhuac Cancún** (Diseño Multimedia). Resuelve un problema concreto: el estudiante tiene su plan de estudios, su calendario, su beca y sus costos repartidos en documentos y correos distintos, y es difícil saber cuánto lleva de la carrera, qué le falta y cuánto va a pagar.
+UniTrack es un prototipo de aplicación web para estudiantes de la **Universidad Anáhuac Cancún** de las carreras de diseño (Multimedia, Gráfico, Industrial y de Modas). Resuelve un problema concreto: el estudiante tiene su plan de estudios, su calendario, su beca y sus costos repartidos en documentos y correos distintos, y es difícil saber cuánto lleva de la carrera, qué le falta y cuánto va a pagar.
 
 UniTrack junta todo en un solo lugar:
 
@@ -23,7 +23,7 @@ Proyecto de la materia MUL1403 (Regional B), Diseño Multimedia, Prof. Gerson Ol
 
 - Es un prototipo **100% frontend**. No hay servidor, base de datos ni conexión con sistemas de la universidad.
 - Todo se guarda en el **navegador** con `localStorage`. Cada persona ve solo sus propios datos y se pierden si se borra el almacenamiento del navegador.
-- **Datos simulados:** el usuario de prueba, el plan de estudios (Diseño Multimedia 2025, 378 créditos), el catálogo de electivas y los precios son datos de ejemplo tomados de documentos de la universidad. La **seriación** de las materias es una lectura aproximada del plan oficial y debe verificarse.
+- **Datos simulados:** el usuario de prueba, los planes de estudio (Plan de referencia 2025: Multimedia 378 créditos, Gráfico 366, Industrial 376.5 y Modas 366), el catálogo de electivas y los precios son datos de ejemplo tomados de documentos de la universidad. La **seriación** (qué materia va antes de cuál) está en `src/plan/courses.ts`.
 - **Todos los precios son estimados y pueden variar.** Las tablas de costos (202410 a 202660) son reales, pero los precios futuros se proyectan.
 - Las contraseñas se guardan sin cifrar a propósito (es un proyecto de prueba). "¿Olvidaste tu contraseña?" es solo una demostración y no envía nada.
 
@@ -48,7 +48,7 @@ Todas las variables viven en [`src/styles/tokens.css`](src/styles/tokens.css). *
 
 **Bloques del plan:** Profesional `#48A2B9`, Interdisciplinario `#CD547B`, Anáhuac `#FF5900`. Verano: `#E0A526`.
 
-**Tipografía:** Roboto (con Arial como respaldo). Solo existen cinco tamaños de texto: `--text-xs` 0.68 rem, `--text-sm` 0.78 rem, `--text-md` 0.88 rem, `--text-lg` 1.2 rem y `--text-xl` entre 1.6 y 2.3 rem.
+**Tipografía:** Roboto, con Arial como respaldo (no se cargan fuentes externas). Solo existen cinco tamaños de texto: `--text-xs` 0.68 rem, `--text-sm` 0.78 rem, `--text-md` 0.88 rem, `--text-lg` 1.2 rem y `--text-xl` entre 1.6 y 2.3 rem.
 
 **Logotipos** (en `public/images/`): `unitrack-logo.svg` (versión normal), `unitrack-logo-blanco.svg` (sobre fondo oscuro) y `unitrack-icono.svg` (ícono de la pestaña y barra contraída). **No se deben modificar ni recolorear.**
 
@@ -102,6 +102,8 @@ Todas las variables viven en [`src/styles/tokens.css`](src/styles/tokens.css). *
 | `src/styles/app.css` | Todos los estilos de las pantallas, en secciones (base, componentes, estructura, acceso, planeación, progreso, calendario, finanzas) |
 | `public/images/` | Logotipos y `signals/` (señalética del calendario) |
 | `scripts/check-styles.mjs` | Revisa que los estilos usen solo las variables de `tokens.css` |
+| `index.html`, `vite.config.ts`, `tsconfig*.json`, `package.json` | Configuración de Vite, TypeScript y dependencias (el ícono de la pestaña se declara en `index.html`) |
+| `.github/workflows/deploy.yml` | Publicación automática en GitHub Pages |
 
 **Para cambiar el color principal:** edita `--orange` en `src/styles/tokens.css`. Se actualiza todo el sitio. Los logotipos y la señalética son archivos aparte.
 
@@ -116,8 +118,9 @@ Todas las variables viven en [`src/styles/tokens.css`](src/styles/tokens.css). *
 - Mover materias entre semestres arrastrando o con flechas, y cambiar su orden dentro del semestre.
 - Seriación: una materia no puede ir antes de su requisito; el sitio explica por qué.
 - Semestres dinámicos (hasta 16) y veranos entre semestres, con aviso de límite de carga (60 créditos por semestre, 21 en verano) que no bloquea.
-- Electivas con menú desplegable de materias reales; el crédito de Minor es editable.
+- Electivas con menú desplegable de materias reales (con su código). En Minor se escribe el nombre de la materia y se edita su cantidad de créditos.
 - Contador de **5 materias en inglés** obligatorias.
+- Interruptor **Mostrar códigos**: agrega el código de cada materia (útil para buscar sus secciones en el SIU al cargar materias).
 - Vista de detalle y vista completa (todo el plan en una pantalla). Guardar y revertir.
 
 **Progreso.** Porcentaje de avance, créditos completados y pendientes, **semestres restantes**, avance por las 7 categorías con detalle desplegable de materias, y listas por estado.
@@ -127,16 +130,16 @@ Todas las variables viven en [`src/styles/tokens.css`](src/styles/tokens.css). *
 **Finanzas.**
 - Costo por periodo: créditos (tomados de la planeación, editables), precio por crédito, reinscripción, trámites y servicios, y seguro opcional.
 - Beca por semestre (aplica a reinscripción y colegiatura, no a trámites ni talleres).
-- Verano: pago único y precio del semestre anterior.
+- Verano: solo se cobra la colegiatura, en pago único, con el precio y la beca del semestre anterior (sin reinscripción ni trámites).
 - Precios **confirmados** (los que escribe el alumno) o **estimados** (con aumento por semestre calculado del historial de tablas).
 - Tabla "Costo estimado para terminar" e historial de costos con las tablas de la universidad.
 - Aviso de que todos los precios son estimados.
 
 **Perfil.** Editar nombre, semestre actual y porcentaje de beca de cada semestre. Al cambiar el semestre, las materias y el progreso se actualizan solos.
 
-**Responsivo.** En celular la barra lateral pasa a una barra inferior y las pantallas se reacomodan. Probado en 375 px sin desbordes.
+**Responsivo y accesible.** En celular la barra lateral pasa a una barra inferior y las pantallas se reacomodan; probado en 375 px sin desbordes. Los botones tienen nombre, los campos tienen etiqueta y cada pantalla tiene un solo título principal.
 
-## 7. Cómo ejecutarlo y qué sigue
+## 7. Cómo ejecutarlo y extenderlo
 
 **Requisitos:** Node.js 18 o posterior y pnpm (`npm install -g pnpm`).
 
@@ -151,12 +154,9 @@ pnpm run check:styles # revisa la consistencia de estilos
 
 **Publicación:** al subir cambios a la rama `main`, GitHub Actions compila y publica el sitio en GitHub Pages (Settings → Pages → Source: GitHub Actions).
 
-**Pendientes y recomendaciones para quien continúe:**
-- **Verificar la seriación** de todas las materias contra el plan oficial (`SERIATION` en `src/plan/courses.ts`). Hoy solo están las cadenas confirmadas.
-- **Catálogo de Minor:** hoy es un campo de texto libre; falta cargar su lista.
-- **Foto del acceso:** falta `public/images/login-campus.jpg` (el fondo del login funciona sin ella; el compilador avisa que no la encuentra).
-- **Segundo plan de estudios:** el registro solo ofrece Diseño Multimedia; para agregar otra carrera, crear su lista de materias en `courses.ts`.
-- **Ruta Anáhuac:** definir qué materias excluye la beca además de los talleres.
-- **Idioma:** la interfaz está solo en español; se planea una versión en inglés.
-- **Calendario:** solo está cargado agosto–diciembre 2026.
-- Si se agrega un backend, `src/lib/storage.ts` es la única capa que habría que sustituir.
+**Cómo extender el proyecto:**
+- **Agregar una carrera:** crear su lista de materias y el semestre de su tronco común en `CAREER_PLANS` de `src/plan/courses.ts`.
+- **Cambiar la seriación, el catálogo de electivas o las materias en inglés:** `SERIATION`, `ELECTIVE_CATALOG` y `ENGLISH_ELECTIVES` en el mismo archivo.
+- **Cargar otro calendario:** editar `src/calendar/official2026.ts` (una línea por tipo de evento).
+- **Actualizar precios:** agregar la nueva tabla a `PRICE_HISTORY` en `src/finance/pricing.ts`.
+- **Agregar un backend:** `src/lib/storage.ts` es la única capa que habría que sustituir.
