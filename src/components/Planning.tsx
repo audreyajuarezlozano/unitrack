@@ -196,6 +196,12 @@ export function Planning({ courses, onCoursesChange, onViewProgress, onSave, onR
                       ) : (
                         <h3>{course.name}</h3>
                       )}
+                      {course.elective === 'minor' && (
+                        <label className="course-card__credit-edit">
+                          <span>Créditos de esta materia</span>
+                          <input type="number" min={0} max={30} step={0.5} inputMode="decimal" value={course.credits} onChange={(event) => { const value = Number(event.target.value); if (Number.isFinite(value) && value >= 0 && value <= 30) update(course.id, { credits: value }) }} />
+                        </label>
+                      )}
                       {course.leRoute && <span className="course-card__route">Ruta Liderazgo-Emprendimiento</span>}
 
                       {requirements.length > 0 && (

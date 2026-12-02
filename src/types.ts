@@ -33,6 +33,7 @@ export interface PlanEntry {
   plannedSemester: number
   status: CourseStatus
   choice?: string
+  credits?: number
 }
 
 export interface StoredUser {
