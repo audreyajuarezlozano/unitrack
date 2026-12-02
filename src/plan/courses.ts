@@ -159,8 +159,9 @@ export const SERIATION: Record<string, string[]> = {
   'regional-b': ['regional-a'],
   hum1402: ['hum1401'],
   hum1403: ['hum1402'],
-  hum1404: ['hum1403'],
+  hum1404: ['hum1402'],
   hum1405: ['hum1404'],
+  soc3401: ['hum1404'],
   ldr2401: ['ldr1401'],
   emp1402: ['emp1401'],
 }

@@ -55,14 +55,27 @@
 /* Avance por categoría (como en la aplicación oficial: una barra por cada tipo de materia) */
 .progress-kinds { margin-bottom: var(--space-5); }
 .kind-list { margin: 0; padding: 0; list-style: none; overflow: hidden; border: var(--border); border-top: 6px solid var(--orange); border-radius: var(--radius-lg); background: var(--paper); }
-.kind-row { --block-color: var(--ink); padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--line); border-left: 6px solid var(--block-color); display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) 110px; align-items: center; gap: var(--space-4); }
+.kind-row { --block-color: var(--ink); border-bottom: 1px solid var(--line); border-left: 6px solid var(--block-color); }
 .kind-row:last-child { border-bottom: 0; }
 .kind-row--profesional { --block-color: var(--block-profesional); }
 .kind-row--interdisciplinario { --block-color: var(--block-interdisciplinario); }
 .kind-row--anahuac { --block-color: var(--block-anahuac); }
+.kind-row__toggle { width: 100%; padding: var(--space-3) var(--space-4); border: 0; color: var(--ink); background: transparent; display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) 110px 18px; align-items: center; gap: var(--space-4); text-align: left; transition: background var(--transition); }
+.kind-row__toggle:hover { background: var(--orange-soft); }
+.kind-row__toggle .icon { transition: transform var(--transition-slow); }
+.kind-row.is-open .kind-row__toggle .icon { transform: rotate(180deg); }
 .kind-row__name { display: grid; gap: var(--space-1); }
 .kind-row__tag { color: var(--muted); font-size: var(--text-xs); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
 .kind-row__name strong { font-size: var(--text-md); }
-.kind-row__bar { height: 10px; border-radius: var(--radius-pill); background-color: var(--line); background-image: linear-gradient(to right, var(--block-color) var(--done), transparent 0), linear-gradient(to right, transparent var(--done), var(--ink) var(--done), var(--ink) calc(var(--done) + var(--current)), transparent 0); }
+.kind-row__bar { display: block; height: 10px; border-radius: var(--radius-pill); background-color: var(--line); background-image: linear-gradient(to right, var(--block-color) var(--done), transparent 0), linear-gradient(to right, transparent var(--done), var(--ink) var(--done), var(--ink) calc(var(--done) + var(--current)), transparent 0); }
 .kind-row__value { font-size: var(--text-sm); font-weight: 700; text-align: right; white-space: nowrap; }
-@media (max-width: 640px) { .kind-row { grid-template-columns: 1fr auto; } .kind-row__bar { grid-column: 1 / -1; grid-row: 2; } }
+@media (max-width: 640px) { .kind-row__toggle { grid-template-columns: 1fr auto 18px; } .kind-row__bar { grid-column: 1 / -1; grid-row: 2; } }
+
+.kind-detail { padding: 0 var(--space-4) var(--space-3); }
+.kind-detail table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
+.kind-detail th { padding: var(--space-2) var(--space-2); border-bottom: 1px solid var(--line); color: var(--orange-ink); font-size: var(--text-xs); font-weight: 800; letter-spacing: .06em; text-align: left; text-transform: uppercase; }
+.kind-detail td { padding: var(--space-2); border-bottom: 1px solid var(--line); }
+.kind-detail tr:last-child td { border-bottom: 0; }
+.kind-status { padding: 0 var(--space-2); border: 1px solid var(--control-border); border-radius: var(--radius-pill); font-size: var(--text-xs); font-weight: 700; white-space: nowrap; }
+.kind-status--cursada { border-color: var(--positive); color: var(--positive); background: var(--positive-soft); }
+.kind-status--en-curso { border-color: var(--orange); color: var(--orange-ink); background: var(--orange-soft); }

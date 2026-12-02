@@ -1,6 +1,9 @@
+import { useState } from 'react'
 import type { CSSProperties } from 'react'
-import { BLOCK_LABELS, displayName, isSummer, KIND_LABELS, lastPendingSemester, englishCount, ENGLISH_REQUIRED, formatCredits, STATUS_LABELS as ALL_STATUS_LABELS, totalsByKind } from '../plan'
+import { BLOCK_LABELS, courseKind, displayName, periodLabel, isSummer, KIND_LABELS, lastPendingSemester, englishCount, ENGLISH_REQUIRED, formatCredits, STATUS_LABELS as ALL_STATUS_LABELS, totalsByKind } from '../plan'
 import type { Course, CourseStatus } from '../types'
+import type { CourseKind } from '../plan'
+import Icon from './Icon'
 
 export interface ProgressProps {
   courses: Course[]
@@ -16,6 +19,13 @@ const STATUS_LABELS: Record<CourseStatus, string> = {
 }
 
 export function Progress({ courses, semester, planLength }: ProgressProps) {
+  const [openKinds, setOpenKinds] = useState<Set<CourseKind>>(new Set())
+  const toggleKind = (kind: CourseKind) => setOpenKinds((current) => {
+    const next = new Set(current)
+    if (next.has(kind)) next.delete(kind)
+    else next.add(kind)
+    return next
+  })
   const plan = courses
   // El último semestre del plan cuenta, aunque los semestres que agregaste todavía estén vacíos.
   const finalSemester = Math.max(lastPendingSemester(plan), planLength > 8 ? planLength : 0)
@@ -67,16 +77,39 @@ export function Progress({ courses, semester, planLength }: ProgressProps) {
           <h2 id="kinds-title">Avance por categoría</h2>
         </div>
         <ul className="kind-list">
-          {totalsByKind(plan).map((item) => (
-            <li className={`kind-row kind-row--${item.block}`} key={item.kind}>
-              <div className="kind-row__name">
-                <span className="kind-row__tag">{BLOCK_LABELS[item.block]}</span>
-                <strong>{KIND_LABELS[item.kind]}</strong>
-              </div>
-              <div className="kind-row__bar" role="img" aria-label={`${formatCredits(item.done)} de ${formatCredits(item.total)} créditos cursados`} style={{ '--done': `${item.total ? (item.done / item.total) * 100 : 0}%`, '--current': `${item.total ? (item.current / item.total) * 100 : 0}%` } as CSSProperties} />
-              <span className="kind-row__value">{formatCredits(item.done)} / {formatCredits(item.total)} cr.</span>
-            </li>
-          ))}
+          {totalsByKind(plan).map((item) => {
+            const open = openKinds.has(item.kind)
+            const items = plan.filter((course) => courseKind(course) === item.kind).sort((x, y) => x.plannedSemester - y.plannedSemester)
+            return (
+              <li className={`kind-row kind-row--${item.block}${open ? ' is-open' : ''}`} key={item.kind}>
+                <button className="kind-row__toggle" type="button" aria-expanded={open} aria-controls={`kind-${item.kind}`} onClick={() => toggleKind(item.kind)}>
+                  <span className="kind-row__name">
+                    <span className="kind-row__tag">{BLOCK_LABELS[item.block]}</span>
+                    <strong>{KIND_LABELS[item.kind]}</strong>
+                  </span>
+                  <span className="kind-row__bar" role="img" aria-label={`${formatCredits(item.done)} de ${formatCredits(item.total)} créditos cursados`} style={{ '--done': `${item.total ? (item.done / item.total) * 100 : 0}%`, '--current': `${item.total ? (item.current / item.total) * 100 : 0}%` } as CSSProperties} />
+                  <span className="kind-row__value">{formatCredits(item.done)} / {formatCredits(item.total)} cr.</span>
+                  <Icon name="chevron" size={18} />
+                </button>
+                {open && (
+                  <div className="kind-detail" id={`kind-${item.kind}`}>
+                    <table>
+                      <thead><tr><th>Materia</th><th>Periodo</th><th>Estado</th></tr></thead>
+                      <tbody>
+                        {items.map((course) => (
+                          <tr key={course.id}>
+                            <td>{displayName(course)}</td>
+                            <td>{periodLabel(course.plannedSemester)}</td>
+                            <td><span className={`kind-status kind-status--${course.status}`}>{ALL_STATUS_LABELS[course.status]}</span></td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </li>
+            )
+          })}
         </ul>
       </section>
 
