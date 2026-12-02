@@ -144,7 +144,7 @@ export default function Calendar() {
         onClick={() => setSelectedEvent(event)}
         aria-label={`${event.title}, ${timeLabel(event)}`}
       >
-        <SignalIcon name={signal.shape} />
+        <SignalIcon signal={event.signal} />
         <span className="calendar-event__time">{timeLabel(event) === 'Todo el día' ? '' : event.start}</span>
         <span className="calendar-event__title">{event.title}</span>
       </button>
@@ -153,42 +153,41 @@ export default function Calendar() {
 
   return (
     <section className="calendar-page" aria-labelledby="calendar-title">
-      <header className="calendar-header">
-        <div className="calendar-header__primary">
-          <label className="calendar-view-select">
-            <span className="sr-only">Vista del calendario</span>
-            <select value={view} onChange={(event) => setView(event.target.value as CalendarView)}>
-              <option value="semestre">Semestre</option>
-              <option value="mes">Mes</option>
-              <option value="semana">Semana</option>
-              <option value="dia">Día</option>
-            </select>
-          </label>
-
-          {view !== 'semestre' && <div className="calendar-period-nav" aria-label="Navegar por periodos">
-            <button type="button" className="icon-button" onClick={() => movePeriod(-1)} aria-label="Periodo anterior">
-              <Icon name="chevron-left" />
-            </button>
-            <button type="button" className="button button--secondary" onClick={goToToday}>
-              Hoy
-            </button>
-            <button type="button" className="icon-button" onClick={() => movePeriod(1)} aria-label="Periodo siguiente">
-              <Icon name="chevron-right" />
-            </button>
-          </div>}
+      <header className="page-heading">
+        <div>
+          <p className="eyebrow">Calendario escolar</p>
+          <h1 id="calendar-title">{title}</h1>
         </div>
+      </header>
 
-        <h1 id="calendar-title" className="calendar-title">{title}</h1>
+      <div className="calendar-toolbar">
+        <label className="calendar-view-select">
+          <span className="sr-only">Vista del calendario</span>
+          <select value={view} onChange={(event) => setView(event.target.value as CalendarView)}>
+            <option value="semestre">Semestre</option>
+            <option value="mes">Mes</option>
+            <option value="semana">Semana</option>
+            <option value="dia">Día</option>
+          </select>
+        </label>
+
+        {view !== 'semestre' && (
+          <div className="calendar-period-nav" aria-label="Navegar por periodos">
+            <button type="button" className="icon-button" onClick={() => movePeriod(-1)} aria-label="Periodo anterior"><Icon name="chevron-left" /></button>
+            <button type="button" className="button button--secondary" onClick={goToToday}>Hoy</button>
+            <button type="button" className="icon-button" onClick={() => movePeriod(1)} aria-label="Periodo siguiente"><Icon name="chevron-right" /></button>
+          </div>
+        )}
 
         <CalendarFilter value={typeFilter} onChange={setTypeFilter} onJumpToDate={jumpToDate} />
-      </header>
+      </div>
 
 
       {view !== 'semestre' && (
         <div className="calendar-legend" aria-label="Tipos de evento en este periodo">
           {[...new Set(visibleEvents.map((event) => event.signal))].map((signal) => (
             <span className="calendar-legend__item" style={signalStyle(signal)} key={signal}>
-              <SignalIcon name={signalMeta(signal).shape} />
+              <SignalIcon signal={signal} />
               {signalMeta(signal).label}
             </span>
           ))}
@@ -269,7 +268,7 @@ export default function Calendar() {
                     </div>
                     <button type="button" onClick={() => setSelectedEvent(event)}>
                       <span className="calendar-agenda-item__category">
-                        <SignalIcon name={signalMeta(event.signal).shape} />
+                        <SignalIcon signal={event.signal} />
                         {signalMeta(event.signal).group}
                       </span>
                       <strong>{event.title}</strong>
@@ -317,7 +316,7 @@ export default function Calendar() {
               <Icon name="close" />
             </button>
             <span className="event-category-badge" style={signalStyle(selectedEvent.signal)}>
-              <SignalIcon name={signalMeta(selectedEvent.signal).shape} />
+              <SignalIcon signal={selectedEvent.signal} />
               {signalMeta(selectedEvent.signal).group}
             </span>
             <h2 id="calendar-event-title">{selectedEvent.title}</h2>

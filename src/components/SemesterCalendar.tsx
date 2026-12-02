@@ -74,7 +74,7 @@ export default function SemesterCalendar({ events, today, highlight, selected, o
                 <h3>{group}</h3>
                 <ul>
                   {items.map((signal) => (
-                    <li key={signal} style={colorVars(signal)} className={matches(signal) ? '' : 'is-dim'}><SignalIcon name={SIGNALS[signal].shape} size={14} />{SIGNALS[signal].label}</li>
+                    <li key={signal} style={colorVars(signal)} className={matches(signal) ? '' : 'is-dim'}><SignalIcon signal={signal} size={14} />{SIGNALS[signal].label}</li>
                   ))}
                 </ul>
               </section>
@@ -95,7 +95,8 @@ export default function SemesterCalendar({ events, today, highlight, selected, o
           const name = new Intl.DateTimeFormat('es-MX', { month: 'long' }).format(first)
           return (
             <section className="month-card" key={month} aria-label={`${name} ${year}`}>
-              <h2>{name}</h2>
+              <h2 className="band">{name}</h2>
+              <div className="month-card__body">
               <div className="month-card__grid" role="grid">
                 {WEEKDAYS.map((weekday, index) => <span className="month-card__weekday" role="columnheader" key={index}>{weekday}</span>)}
                 {Array.from({ length: offset }, (_, index) => <span key={`blank-${index}`} />)}
@@ -118,22 +119,23 @@ export default function SemesterCalendar({ events, today, highlight, selected, o
                       aria-pressed={key === selected}
                       onClick={() => onSelect(key === selected ? null : key)}
                     >
-                      {main && <span className={`month-day__shape${isSolid(main) ? ' is-solid' : ''}`}><SignalIcon name={SIGNALS[main].shape} size={30} /></span>}
+                      {main && <span className={`month-day__shape${isSolid(main) ? ' is-solid' : ''}`}><SignalIcon signal={main} size={30} /></span>}
                       <span className="month-day__number">{day}</span>
                       {extra.length > 0 && <span className="month-day__extra">{extra.map((signal) => <i key={signal} style={{ background: SIGNALS[signal].color }} />)}</span>}
                     </button>
                   )
                 })}
               </div>
+              </div>
             </section>
           )
         })}
 
         <section className="semester-panel" aria-live="polite">
-          <h2>{panel.title}</h2>
-          {panel.rows.length ? (
-            <ul>{panel.rows.map((row, index) => <li key={index} style={colorVars(row.signal)}><SignalIcon name={SIGNALS[row.signal].shape} size={16} />{row.text}</li>)}</ul>
-          ) : <p>{panel.empty}</p>}
+          <h2 className="band">{panel.title}</h2>
+          <div className="semester-panel__body">{panel.rows.length ? (
+            <ul>{panel.rows.map((row, index) => <li key={index} style={colorVars(row.signal)}><SignalIcon signal={row.signal} size={16} />{row.text}</li>)}</ul>
+          ) : <p>{panel.empty}</p>}</div>
         </section>
       </div>
     </div>

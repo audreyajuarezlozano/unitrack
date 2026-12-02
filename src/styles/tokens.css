@@ -11,6 +11,15 @@
   - Hover: lo relleno de naranja se invierte (fondo blanco, borde naranja);
     todo lo demás se tiñe de --orange-soft con borde naranja.
   - Esquinas: --radius-sm para controles (botones, campos), --radius-lg para tarjetas y paneles.
+
+  Reglas estrictas (se verifican con `pnpm run check:styles`):
+  - Texto: solo --text-xs, --text-sm, --text-md, --text-lg y --text-xl.
+  - Espacios (padding, margin, gap): solo --space-1 a --space-6.
+  - Controles (botones, campos, selectores): --control-h; compactos --control-h-sm; diminutos --control-h-xs.
+    Botones y campos que están juntos en una pantalla miden lo mismo, sin tamaños propios por pantalla.
+  - Títulos de página: siempre `.page-heading` con `.eyebrow` y un <h1> (mismo tamaño y alineación en todas las páginas).
+  - Encabezados de calendarios y meses: `.band` (franja negra, texto blanco centrado).
+  - Colores y esquinas: solo variables de este archivo. Una excepción se marca con el comentario "style-ok: motivo".
 */
 :root {
   font-family: Roboto, Arial, Helvetica, sans-serif;
@@ -20,6 +29,7 @@
   /* Neutros */
   --ink: #000000;
   --paper: #ffffff;
+  --white: #ffffff;            /* texto sobre fondos oscuros o naranja */
   --muted: #666666;            /* texto secundario, 5.7:1 sobre blanco */
   --line: #d9d9d9;             /* divisores suaves */
   --control-border: #767676;   /* bordes de campos, 4.5:1 sobre blanco */
@@ -47,6 +57,9 @@
   --positive: #17694f;         /* texto verde sobre blanco */
   --danger: #b3261e;           /* mensajes de error, 6.5:1 sobre blanco */
   --danger-soft: #fdeceb;
+  --positive-soft: #f1f9f5;     /* fondo de materias cursadas y avisos de éxito */
+  --scrim: rgba(0, 0, 0, .64);  /* fondo detrás de las ventanas */
+  --scrim-soft: rgba(0, 0, 0, .14); /* velo ligero del tutorial */
 
   /* Escala de texto: solo cinco tamaños para todo el sitio */
   --text-xs: .68rem;   /* etiquetas, notas, datos secundarios */
@@ -67,6 +80,9 @@
   --control-h: 42px;
   --control-h-sm: 34px;
   --control-px: var(--space-3);
+  --control-h-xs: 26px;   /* controles diminutos dentro de tarjetas (estado de materia, créditos) */
+  --header-h: 52px;       /* alto de los encabezados de tarjetas y columnas */
+  --mobile-nav-h: 68px;   /* barra de navegación inferior en celular */
 
   /* Forma */
   --radius-sm: 8px;
@@ -77,6 +93,7 @@
   --shadow-pop: 0 18px 50px rgba(0, 0, 0, .2);
   --focus-ring: 3px solid var(--orange);
   --transition: .15s ease;
+  --transition-slow: .2s ease;
 
   /* Estructura */
   --sidebar-w: 244px;
