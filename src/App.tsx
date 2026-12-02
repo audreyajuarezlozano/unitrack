@@ -133,7 +133,7 @@ function App() {
           <button className="sidebar-toggle" type="button" onClick={toggleSidebar} aria-expanded={!collapsed} title={collapsed ? 'Expandir menú' : undefined}>
             <Icon name="sidebar" /><span>{collapsed ? 'Expandir menú' : 'Contraer menú'}</span>
           </button>
-          <div className="semester-mini"><span>SEM</span><strong>{user.semester.toString().padStart(2, '0')}</strong></div>
+          <div className="semester-mini"><span>SEMESTRE</span><strong>{user.semester.toString().padStart(2, '0')}</strong></div>
         </div>
       </aside>
 
