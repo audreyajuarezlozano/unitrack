@@ -5,6 +5,8 @@
 */
 import { DEMO_USER } from '../data'
 import { buildDemoPlan, buildPlan } from '../plan'
+import { emptyFinanceData } from '../finance/pricing'
+import type { FinanceData } from '../finance/pricing'
 import type { Course, PlanEntry, SessionUser, StoredUser } from '../types'
 
 const USERS_KEY = 'unitrack:users:v2'
@@ -142,6 +144,16 @@ export function getSummers(userId: string): number[] {
 
 export function setSummers(userId: string, summers: number[]): void {
   writeJson(`unitrack:summers:v1:${userId}`, summers)
+}
+
+/** Precios que el alumno confirmó (los manda la universidad por correo antes de cada semestre). */
+export function getFinanceData(userId: string): FinanceData {
+  const value = readJson<FinanceData | null>(`unitrack:finance:v1:${userId}`, null)
+  return value && typeof value === 'object' && value.prices ? { ...emptyFinanceData(), ...value } : emptyFinanceData()
+}
+
+export function setFinanceData(userId: string, data: FinanceData): void {
+  writeJson(`unitrack:finance:v1:${userId}`, data)
 }
 
 export function getTutorialHidden(userId: string): boolean {

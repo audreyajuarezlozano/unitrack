@@ -5,10 +5,6 @@
 .finance-form__header h2 { margin: 0; font-size: var(--text-lg); }
 .finance-symbol { width: 45px; height: 45px; border: var(--border); border-radius: var(--radius-sm); display: grid; place-items: center; color: var(--ink); background: var(--servicio); }
 
-.credit-value { padding: var(--space-4) var(--space-4); border: var(--border); border-left: 7px solid var(--orange); border-radius: var(--radius-sm); background: var(--paper); display: grid; gap: var(--space-1); }
-.credit-value span { color: var(--orange-ink); font-size: var(--text-xs); font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
-.credit-value strong { font-size: var(--text-md); }
-
 .scholarship-box { display: grid; grid-template-columns: 1fr 128px; gap: var(--space-4); padding: var(--space-4); border: var(--border); border-radius: var(--radius-sm); background: var(--talleres); }
 .scholarship-box > div { display: grid; align-content: center; gap: var(--space-1); }
 .scholarship-box .eyebrow, .scholarship-box label { color: var(--ink); }
@@ -17,7 +13,6 @@
 .scholarship-box label { display: grid; gap: var(--space-1); font-size: var(--text-sm); font-weight: 700; }
 
 .finance-summary { position: relative; min-height: 430px; padding: clamp(26px, 4vw, 48px); border: 7px solid var(--orange); border-radius: var(--radius-lg); overflow: hidden; background: var(--paper); }
-.finance-summary::after { content: ""; position: absolute; width: 330px; height: 330px; top: -175px; right: -130px; border: 1px solid var(--deportes); border-radius: 50%; box-shadow: 0 0 0 45px rgba(169, 187, 83, .12); } /* style-ok: círculo decorativo */
 .finance-summary > * { position: relative; z-index: 1; }
 .finance-monthly { display: block; margin: var(--space-2) 0 var(--space-1); color: var(--orange); font-size: clamp(2.8rem, 5vw, 4.7rem); letter-spacing: -.065em; } /* style-ok: cifra decorativa */
 .finance-installments { font-size: var(--text-md); }
@@ -33,3 +28,27 @@
   .finance-layout { grid-template-columns: 1fr; }
   .finance-summary { min-height: 330px; }
 }
+
+.finance-pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
+.price-chip { margin-left: var(--space-1); padding: 0 var(--space-2); border: 1px solid var(--control-border); border-radius: var(--radius-pill); color: var(--muted); font-size: var(--text-xs); font-weight: 700; }
+.price-chip.is-confirmed { border-color: var(--positive); color: var(--positive); }
+
+.finance-projection { margin-top: var(--space-5); display: grid; gap: var(--space-3); }
+.finance-table-wrap { overflow-x: auto; border: var(--border); border-top: 6px solid var(--orange); border-radius: var(--radius-lg); background: var(--paper); }
+.finance-table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
+.finance-table th, .finance-table td { padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+.finance-table th:first-child, .finance-table td:first-child { text-align: left; }
+.finance-table thead th { color: var(--white); background: var(--ink); font-size: var(--text-xs); letter-spacing: .06em; text-transform: uppercase; }
+.finance-table tfoot th, .finance-table tfoot td { border-bottom: 0; background: var(--orange-soft); font-size: var(--text-md); }
+.finance-table tfoot th { text-align: left; }
+@media (max-width: 780px) { .finance-pair { grid-template-columns: 1fr; } }
+
+
+.finance-table tr.is-base td { background: var(--orange-soft); font-weight: 700; }
+.finance-table td small { margin-left: var(--space-1); color: var(--muted); font-size: var(--text-xs); font-weight: 500; }
+
+.disclaimer p { margin: 0; flex: 1; }
+.disclaimer { margin: 0 0 var(--space-4); padding: var(--space-1) var(--space-1) var(--space-1) var(--space-3); border: 1px solid var(--control-border); border-left: 4px solid var(--orange); border-radius: var(--radius-sm); display: flex; align-items: center; gap: var(--space-2); font-size: var(--text-sm); font-weight: 600; }
+.disclaimer .icon { color: var(--orange-ink); }
+
+.finance-note { margin: var(--space-4) 0 0; color: var(--muted); font-size: var(--text-xs); line-height: 1.4; }

@@ -107,6 +107,7 @@ function App() {
   const closeTutorial = (neverShow: boolean, completed = false) => {
     if (user && (neverShow || completed)) setTutorialHidden(user.id, true)
     setTutorialOpen(false)
+    setView('planeacion')
   }
 
   const toggleSidebar = () => {
@@ -149,7 +150,7 @@ function App() {
           <button className="sidebar-toggle" type="button" onClick={toggleSidebar} aria-expanded={!collapsed} title={collapsed ? 'Expandir menú' : undefined}>
             <Icon name="sidebar" /><span>{collapsed ? 'Expandir menú' : 'Contraer menú'}</span>
           </button>
-          <div className="semester-mini"><span>SEMESTRE</span><strong>{user.semester.toString().padStart(2, '0')}</strong></div>
+          <div className="semester-mini" title={`Semestre ${user.semester}`}><span><span className="semester-mini__long">SEMESTRE</span><span className="semester-mini__short">SEM</span></span><strong>{user.semester.toString().padStart(2, '0')}</strong></div>
         </div>
       </aside>
 
@@ -158,7 +159,7 @@ function App() {
           <div className="mobile-brand"><UniTrackLogo compact /><span>UniTrack</span></div>
           <div className="topbar-actions">
             <button className="help-button" type="button" onClick={openTutorial}><Icon name="help" /><span>Ayuda</span></button>
-            <details className="user-menu">
+            <details className="user-menu" data-tutorial="user-menu">
               <summary><span className="avatar">{user.name.split(' ').slice(0, 2).map((part) => part[0]).join('').toUpperCase()}</span><span className="user-summary"><strong>{user.name}</strong><small>{user.studentId}</small></span><Icon name="chevron" /></summary>
               <div className="user-popover">
                 <strong>{user.name}</strong>
@@ -176,7 +177,7 @@ function App() {
           )}
           {view === 'progreso' && <Progress courses={courses} semester={user.semester} planLength={planLength} />}
           {view === 'calendario' && <Calendar />}
-          {view === 'finanzas' && <Finance scholarship={user.scholarship} scholarshipPercent={user.scholarshipPercent} semester={user.semester} scholarshipBySemester={user.scholarshipBySemester} courses={courses} maxSemester={Math.max(semesterCount(courses), planLength)} periods={planPeriods(courses, summers, planLength)} />}
+          {view === 'finanzas' && <Finance userId={user.id} career={user.career} scholarship={user.scholarship} scholarshipPercent={user.scholarshipPercent} semester={user.semester} scholarshipBySemester={user.scholarshipBySemester} courses={courses} maxSemester={Math.max(semesterCount(courses), planLength)} periods={planPeriods(courses, summers, planLength)} />}
         </main>
       </div>
 
@@ -207,7 +208,7 @@ function App() {
         />
       )}
 
-      <Tutorial open={tutorialOpen} onClose={closeTutorial} />
+      <Tutorial open={tutorialOpen} onClose={closeTutorial} onNavigate={setView} />
 
       {logoutOpen && (
         <div className="modal-backdrop" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && setLogoutOpen(false)}>

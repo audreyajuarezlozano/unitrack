@@ -208,7 +208,7 @@ export function Planning({ summers, onSummersChange, minSemesters, onMinSemester
             ))}
           </fieldset>
         )}
-        <span className={`english-counter${english >= ENGLISH_REQUIRED ? ' is-complete' : ''}`} title="Cada alumno debe cursar 5 materias en inglés. Marca «Cursar en inglés» en las materias que tengan esa versión.">
+        <span className={`english-counter${english >= ENGLISH_REQUIRED ? ' is-complete' : ''}`}>
           <Icon name={english >= ENGLISH_REQUIRED ? 'check' : 'info'} size={16} />En inglés <strong>{english} de {ENGLISH_REQUIRED}</strong>
         </span>
         <label className="check-row"><input type="checkbox" checked={hideDone} onChange={(event) => setHideDone(event.target.checked)} /><span>Ocultar cursadas</span></label>
@@ -348,7 +348,7 @@ export function Planning({ summers, onSummersChange, minSemesters, onMinSemester
         })}
       </div>
 
-      <div className="planning-add">
+      <div className="planning-add" data-tutorial="planning-add">
         <button className="button button--secondary" type="button" disabled={count >= MAX_SEMESTER} onClick={() => onMinSemestersChange(count + 1)}>+ Agregar semestre</button>
         {availableSummers.length > 0 && (
           <label className="planning-add__summer">

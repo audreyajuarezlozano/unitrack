@@ -167,7 +167,7 @@ export default function Calendar() {
         </div>
       </header>
 
-      <div className="calendar-toolbar">
+      <div className="calendar-toolbar" data-tutorial="calendar-toolbar">
         <fieldset className="segmented-control">
           <legend className="sr-only">Vista del calendario</legend>
           {VIEWS.map((item) => (

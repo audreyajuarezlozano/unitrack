@@ -53,7 +53,10 @@
 .is-collapsed .main-nav { margin-right: var(--space-2); }
 .is-collapsed .nav-item,
 .is-collapsed .sidebar-toggle { justify-content: center; padding: 0; }
-.is-collapsed .semester-mini { grid-template-columns: 1fr; gap: var(--space-1); padding: var(--space-2) var(--space-1); margin-inline: var(--space-2); justify-items: center; }
+.semester-mini__short { display: none; }
+.is-collapsed .semester-mini { flex-direction: column; justify-content: center; gap: var(--space-1); padding: var(--space-2) 0; margin-inline: var(--space-2); }
+.is-collapsed .semester-mini__long { display: none; }
+.is-collapsed .semester-mini__short { display: inline; }
 .is-collapsed .semester-mini strong { font-size: var(--text-lg); }
 
 /* ── Zona de trabajo y barra superior ──────────────────── */

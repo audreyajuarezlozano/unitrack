@@ -45,13 +45,12 @@ export function Progress({ courses, semester, planLength }: ProgressProps) {
         </div>
       </header>
 
-      <div className="progress-hero">
+      <div className="progress-hero" data-tutorial="progress-hero">
         <div className="progress-ring" style={{ '--progress': `${percentage * 3.6}deg` } as CSSProperties} aria-label={`${percentage}% de avance`} role="img">
           <div><strong>{percentage}%</strong><span>completado</span></div>
         </div>
         <div className="progress-copy">
           <h2>{percentage === 0 ? 'Tu avance comienza aquí' : percentage === 100 ? '¡Plan completado!' : 'Sigues construyendo tu camino'}</h2>
-          <p>La fórmula es: créditos de materias cursadas ÷ créditos totales del plan × 100. Las materias en curso todavía cuentan como pendientes de completar.</p>
         </div>
       </div>
 

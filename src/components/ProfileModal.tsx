@@ -113,7 +113,6 @@ export default function ProfileModal({ user, maxSemester, onClose, onSave }: Pro
 
         <fieldset className="profile-scholarship">
           <legend>Porcentaje de beca por semestre</legend>
-          <p>La beca puede cambiar de un semestre a otro. Si en un semestre no tuviste beca, déjalo vacío o en 0.</p>
           <div className="profile-percents">
             {SEMESTERS.map((item) => (
               <label key={item} className={`profile-percent${item === semester ? ' is-current' : ''}`}>
