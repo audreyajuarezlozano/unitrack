@@ -134,6 +134,16 @@ export function setPlanLength(userId: string, length: number): void {
   writeJson(`unitrack:plan-length:v1:${userId}`, length)
 }
 
+/** Veranos que el alumno agregó al plan (N + 0.5 = verano después del semestre N). */
+export function getSummers(userId: string): number[] {
+  const value = readJson<number[]>(`unitrack:summers:v1:${userId}`, [])
+  return Array.isArray(value) ? value.filter((item) => Number.isFinite(item)) : []
+}
+
+export function setSummers(userId: string, summers: number[]): void {
+  writeJson(`unitrack:summers:v1:${userId}`, summers)
+}
+
 export function getTutorialHidden(userId: string): boolean {
   return readJson<boolean>(`${TUTORIAL_PREFIX}${userId}`, false) === true
 }

@@ -7,7 +7,28 @@ export const MIN_SEMESTERS = 8
 export const MAX_SEMESTER = 16
 
 /** Cuántas columnas necesita el plan: 8 como mínimo, o más si hay materias planeadas después. */
-export const semesterCount = (courses: Course[]) => Math.max(MIN_SEMESTERS, ...courses.map((course) => course.plannedSemester))
+export const semesterCount = (courses: Course[]) => Math.max(MIN_SEMESTERS, ...courses.map((course) => Math.floor(course.plannedSemester)))
+
+/*
+  Periodos del plan: los semestres son números enteros (1, 2, 3…) y el verano que sigue al semestre N
+  es N + 0.5. Así el orden y la seriación funcionan igual para los dos.
+*/
+export const isSummer = (period: number) => !Number.isInteger(period)
+export const summerAfter = (semester: number) => semester + 0.5
+export const periodLabel = (period: number) => (isSummer(period) ? `Verano · después del semestre ${Math.floor(period)}` : `Semestre ${period}`)
+export const periodShortLabel = (period: number) => (isSummer(period) ? `Verano ${Math.floor(period)}º` : `Sem. ${period}`)
+
+/** Límite de carga: 60 créditos en un semestre regular y 21 en verano (el verano dura un mes). */
+export const REGULAR_LOAD_LIMIT = 60
+export const SUMMER_LOAD_LIMIT = 21
+export const loadLimit = (period: number) => (isSummer(period) ? SUMMER_LOAD_LIMIT : REGULAR_LOAD_LIMIT)
+
+/** Todos los periodos en orden: los semestres regulares y los veranos que el alumno agregó o que ya tienen materias. */
+export function planPeriods(courses: Course[], summers: number[], minRegular = 0): number[] {
+  const regular = Math.max(semesterCount(courses), minRegular)
+  const extra = new Set([...summers, ...courses.map((course) => course.plannedSemester).filter(isSummer)])
+  return [...Array.from({ length: regular }, (_, index) => index + 1), ...extra].sort((a, b) => a - b)
+}
 
 /** Último semestre en que todavía queda algo por cursar (0 si ya terminó). */
 export const lastPendingSemester = (courses: Course[]) => Math.max(0, ...courses.filter((course) => course.status !== 'cursada').map((course) => course.plannedSemester))
@@ -144,3 +165,22 @@ export function applySemesterProgress(courses: Course[], semester: number): Cour
 }
 
 export const creditsInSemester = (courses: Course[], semester: number) => courses.filter((course) => course.plannedSemester === semester).reduce((sum, course) => sum + course.credits, 0)
+
+export interface KindTotals {
+  kind: CourseKind
+  block: Block
+  total: number
+  done: number
+  current: number
+}
+
+/** Créditos por cada una de las 7 categorías específicas, agrupadas por bloque. */
+export function totalsByKind(courses: Course[]): KindTotals[] {
+  const sum = (list: Course[]) => list.reduce((total, item) => total + item.credits, 0)
+  return (Object.keys(KINDS_BY_BLOCK) as Block[]).flatMap((block) =>
+    KINDS_BY_BLOCK[block].map((kind) => {
+      const items = courses.filter((item) => courseKind(item) === kind)
+      return { kind, block, total: sum(items), done: sum(items.filter((item) => item.status === 'cursada')), current: sum(items.filter((item) => item.status === 'en-curso')) }
+    }),
+  )
+}

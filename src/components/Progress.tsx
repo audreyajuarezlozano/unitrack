@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react'
-import { BLOCK_LABELS, displayName, lastPendingSemester, englishCount, ENGLISH_REQUIRED, formatCredits, STATUS_LABELS as ALL_STATUS_LABELS, totalsByBlock } from '../plan'
+import { BLOCK_LABELS, displayName, isSummer, KIND_LABELS, lastPendingSemester, englishCount, ENGLISH_REQUIRED, formatCredits, STATUS_LABELS as ALL_STATUS_LABELS, totalsByKind } from '../plan'
 import type { Course, CourseStatus } from '../types'
 
 export interface ProgressProps {
@@ -7,7 +7,6 @@ export interface ProgressProps {
   semester: number
   /** Semestres que tiene el plan (incluye los vacíos que el alumno agregó). */
   planLength: number
-  onBack: () => void
 }
 
 const STATUS_LABELS: Record<CourseStatus, string> = {
@@ -16,7 +15,7 @@ const STATUS_LABELS: Record<CourseStatus, string> = {
   pendiente: 'Pendientes',
 }
 
-export function Progress({ courses, semester, planLength, onBack }: ProgressProps) {
+export function Progress({ courses, semester, planLength }: ProgressProps) {
   const plan = courses
   // El último semestre del plan cuenta, aunque los semestres que agregaste todavía estén vacíos.
   const finalSemester = Math.max(lastPendingSemester(plan), planLength > 8 ? planLength : 0)
@@ -33,7 +32,6 @@ export function Progress({ courses, semester, planLength, onBack }: ProgressProp
         <span className="empty-state__icon" aria-hidden="true">↗</span>
         <h1 id="progress-empty-title">Todavía no hay progreso que mostrar</h1>
         <p>Necesitas un plan académico para calcular tus indicadores.</p>
-        <button className="button button--secondary" type="button" onClick={onBack}>Ver planeación</button>
       </section>
     )
   }
@@ -44,9 +42,6 @@ export function Progress({ courses, semester, planLength, onBack }: ProgressProp
         <div>
           <p className="eyebrow">Progreso académico</p>
           <h1 id="progress-title">Tu recorrido, de un vistazo</h1>
-        </div>
-        <div className="heading-actions">
-          <button className="button button--secondary" type="button" onClick={onBack}>Ver planeación</button>
         </div>
       </header>
 
@@ -63,24 +58,27 @@ export function Progress({ courses, semester, planLength, onBack }: ProgressProp
       <div className="metric-grid">
         <article className="metric-card"><span>Créditos completados</span><strong>{formatCredits(completedCredits)}</strong><small>de {formatCredits(totalCredits)} totales</small></article>
         <article className="metric-card"><span>Créditos pendientes</span><strong>{formatCredits(pendingCredits)}</strong><small>incluye {formatCredits(currentCredits)} en curso</small></article>
-        <article className="metric-card"><span>Semestres restantes</span><strong>{Math.max(0, finalSemester - semester)}</strong><small>{finalSemester === 0 ? 'Plan completado' : `terminas en el semestre ${finalSemester}`}</small></article>
+        <article className="metric-card"><span>Semestres restantes</span><strong>{Math.max(0, Math.floor(finalSemester) - semester)}</strong><small>{finalSemester === 0 ? 'Plan completado' : (isSummer(finalSemester) ? `terminas en el verano después del semestre ${Math.floor(finalSemester)}` : `terminas en el semestre ${finalSemester}`)}</small></article>
         <article className="metric-card"><span>Materias en inglés</span><strong>{englishCount(plan)}</strong><small>de {ENGLISH_REQUIRED} requeridas</small></article>
         <article className="metric-card"><span>Materias cursadas</span><strong>{plan.filter((course) => course.status === 'cursada').length}</strong><small>de {plan.length} materias</small></article>
       </div>
 
-      <section className="progress-blocks" aria-labelledby="blocks-title">
+      <section className="progress-kinds" aria-labelledby="kinds-title">
         <div className="section-heading">
-          <h2 id="blocks-title">Créditos por bloque</h2>
+          <h2 id="kinds-title">Avance por categoría</h2>
         </div>
-        <div className="block-summary">
-          {totalsByBlock(plan).map((item) => (
-            <article className={`block-stat block-stat--${item.block}`} key={item.block}>
-              <span>{BLOCK_LABELS[item.block]}</span>
-              <strong>{formatCredits(item.done)}<small> / {formatCredits(item.total)} cr.</small></strong>
-              <div className="block-stat__bar" style={{ '--done': `${(item.done / item.total) * 100}%`, '--current': `${(item.current / item.total) * 100}%` } as CSSProperties} />
-            </article>
+        <ul className="kind-list">
+          {totalsByKind(plan).map((item) => (
+            <li className={`kind-row kind-row--${item.block}`} key={item.kind}>
+              <div className="kind-row__name">
+                <span className="kind-row__tag">{BLOCK_LABELS[item.block]}</span>
+                <strong>{KIND_LABELS[item.kind]}</strong>
+              </div>
+              <div className="kind-row__bar" role="img" aria-label={`${formatCredits(item.done)} de ${formatCredits(item.total)} créditos cursados`} style={{ '--done': `${item.total ? (item.done / item.total) * 100 : 0}%`, '--current': `${item.total ? (item.current / item.total) * 100 : 0}%` } as CSSProperties} />
+              <span className="kind-row__value">{formatCredits(item.done)} / {formatCredits(item.total)} cr.</span>
+            </li>
           ))}
-        </div>
+        </ul>
       </section>
 
       <section className="progress-chart" aria-labelledby="chart-title">

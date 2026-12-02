@@ -24,7 +24,6 @@ button, summary, select { -webkit-tap-highlight-color: transparent; }
 
 .page-heading { display: flex; justify-content: space-between; gap: var(--space-5); align-items: flex-start; margin-bottom: var(--space-5); }
 .page-heading h1 { margin: var(--space-2) 0 var(--space-2); font-size: var(--text-xl); letter-spacing: -.055em; line-height: 1.02; }
-.heading-actions { display: flex; align-items: center; gap: var(--space-2); flex: 0 0 auto; }
 
 .empty-state { min-height: calc(100vh - 190px); display: grid; place-items: center; align-content: center; text-align: center; }
 .empty-state__icon { width: 70px; height: 70px; border: var(--border); border-radius: var(--radius-lg); display: grid; place-items: center; color: var(--orange-ink); background: var(--orange-soft); font-size: 2.2rem; } /* style-ok: ícono decorativo */
@@ -34,9 +33,5 @@ button, summary, select { -webkit-tap-highlight-color: transparent; }
 @media (max-width: 780px) {
   body { padding-bottom: var(--mobile-nav-h); }
   .page-heading { display: grid; gap: var(--space-4); margin-bottom: var(--space-5); }
-  .heading-actions { justify-content: space-between; }
 }
 
-@media (max-width: 440px) {
-  .heading-actions { align-items: stretch; flex-direction: column; }
-}

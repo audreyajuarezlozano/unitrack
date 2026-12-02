@@ -50,15 +50,19 @@
 }
 
 /* Resumen por bloque */
-.block-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-3); }
-.block-stat { --block-color: var(--ink); padding: var(--space-3) var(--space-4); border: var(--border); border-top: 6px solid var(--block-color); border-radius: var(--radius-lg); background: var(--paper); display: grid; gap: var(--space-1); }
-.block-stat--profesional { --block-color: var(--block-profesional); }
-.block-stat--interdisciplinario { --block-color: var(--block-interdisciplinario); }
-.block-stat--anahuac { --block-color: var(--block-anahuac); }
-.block-stat > span { font-size: var(--text-sm); font-weight: 700; }
-.block-stat strong { font-size: var(--text-lg); letter-spacing: -.03em; line-height: 1; }
-.block-stat small { color: var(--muted); font-size: var(--text-sm); font-weight: 500; letter-spacing: 0; }
-.block-stat__bar { height: 8px; border-radius: var(--radius-pill); background: var(--line); background-image: linear-gradient(to right, var(--block-color) var(--done), transparent 0), linear-gradient(to right, transparent var(--done), var(--ink) var(--done), var(--ink) calc(var(--done) + var(--current)), transparent 0); }
 
-.progress-blocks { margin-bottom: var(--space-5); }
-@media (max-width: 640px) { .block-summary { grid-template-columns: 1fr; } }
+
+/* Avance por categoría (como en la aplicación oficial: una barra por cada tipo de materia) */
+.progress-kinds { margin-bottom: var(--space-5); }
+.kind-list { margin: 0; padding: 0; list-style: none; overflow: hidden; border: var(--border); border-top: 6px solid var(--orange); border-radius: var(--radius-lg); background: var(--paper); }
+.kind-row { --block-color: var(--ink); padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--line); border-left: 6px solid var(--block-color); display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) 110px; align-items: center; gap: var(--space-4); }
+.kind-row:last-child { border-bottom: 0; }
+.kind-row--profesional { --block-color: var(--block-profesional); }
+.kind-row--interdisciplinario { --block-color: var(--block-interdisciplinario); }
+.kind-row--anahuac { --block-color: var(--block-anahuac); }
+.kind-row__name { display: grid; gap: var(--space-1); }
+.kind-row__tag { color: var(--muted); font-size: var(--text-xs); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.kind-row__name strong { font-size: var(--text-md); }
+.kind-row__bar { height: 10px; border-radius: var(--radius-pill); background-color: var(--line); background-image: linear-gradient(to right, var(--block-color) var(--done), transparent 0), linear-gradient(to right, transparent var(--done), var(--ink) var(--done), var(--ink) calc(var(--done) + var(--current)), transparent 0); }
+.kind-row__value { font-size: var(--text-sm); font-weight: 700; text-align: right; white-space: nowrap; }
+@media (max-width: 640px) { .kind-row { grid-template-columns: 1fr auto; } .kind-row__bar { grid-column: 1 / -1; grid-row: 2; } }

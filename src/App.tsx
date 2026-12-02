@@ -8,8 +8,8 @@ import ProfileModal from './components/ProfileModal'
 import Progress from './components/Progress'
 import Tutorial from './components/Tutorial'
 import UniTrackLogo from './components/UniTrackLogo'
-import { applySemesterProgress, buildPlan, semesterCount } from './plan'
-import { clearSession, getPlanLength, getSession, getSidebarCollapsed, getTutorialHidden, loadSavedPlan, savePlan, seedDemoUser, setSession, setSidebarCollapsed, setPlanLength, setTutorialHidden, updateProfile } from './lib/storage'
+import { applySemesterProgress, buildPlan, planPeriods, semesterCount } from './plan'
+import { clearSession, getPlanLength, getSession, getSummers, getSidebarCollapsed, getTutorialHidden, loadSavedPlan, savePlan, seedDemoUser, setSession, setSidebarCollapsed, setPlanLength, setSummers, setTutorialHidden, updateProfile } from './lib/storage'
 import type { AppView, Course, SessionUser } from './types'
 
 const samePlan = (left: Course[], right: Course[]) => JSON.stringify(left) === JSON.stringify(right)
@@ -26,6 +26,7 @@ function App() {
   const [logoutOpen, setLogoutOpen] = useState(false)
   const [profileOpen, setProfileOpen] = useState(false)
   const [planLength, setPlanLengthState] = useState(0)
+  const [summers, setSummersState] = useState<number[]>([])
   const [collapsed, setCollapsed] = useState(getSidebarCollapsed)
   const [saving, setSaving] = useState(false)
   const [reverting, setReverting] = useState(false)
@@ -37,6 +38,7 @@ function App() {
     const initial = saved ?? buildPlan(user.career) ?? []
     setCourses(initial)
     setPlanLengthState(getPlanLength(user.id))
+    setSummersState(getSummers(user.id))
     setSavedCourses(saved)
     setView('planeacion')
     const timer = window.setTimeout(() => setTutorialOpen(!getTutorialHidden(user.id)), 500)
@@ -59,6 +61,12 @@ function App() {
     if (!user) return
     setPlanLengthState(length)
     setPlanLength(user.id, length)
+  }
+
+  const changeSummers = (next: number[]) => {
+    if (!user) return
+    setSummersState(next)
+    setSummers(user.id, next)
   }
 
   const authenticated = (nextUser: SessionUser) => {
@@ -164,11 +172,11 @@ function App() {
 
         <main className="content">
           {view === 'planeacion' && (
-            <Planning minSemesters={planLength} onMinSemestersChange={changePlanLength} courses={courses} onCoursesChange={setCourses} onViewProgress={() => setView('progreso')} onSave={handleSave} onRevert={handleRevert} isDirty={isDirty} hasSaved={Boolean(savedCourses)} saving={saving} reverting={reverting} />
+            <Planning summers={summers} onSummersChange={changeSummers} minSemesters={planLength} onMinSemestersChange={changePlanLength} courses={courses} onCoursesChange={setCourses} onSave={handleSave} onRevert={handleRevert} isDirty={isDirty} hasSaved={Boolean(savedCourses)} saving={saving} reverting={reverting} />
           )}
-          {view === 'progreso' && <Progress courses={courses} semester={user.semester} planLength={planLength} onBack={() => setView('planeacion')} />}
+          {view === 'progreso' && <Progress courses={courses} semester={user.semester} planLength={planLength} />}
           {view === 'calendario' && <Calendar />}
-          {view === 'finanzas' && <Finance scholarship={user.scholarship} scholarshipPercent={user.scholarshipPercent} semester={user.semester} scholarshipBySemester={user.scholarshipBySemester} courses={courses} maxSemester={Math.max(semesterCount(courses), planLength)} />}
+          {view === 'finanzas' && <Finance scholarship={user.scholarship} scholarshipPercent={user.scholarshipPercent} semester={user.semester} scholarshipBySemester={user.scholarshipBySemester} courses={courses} maxSemester={Math.max(semesterCount(courses), planLength)} periods={planPeriods(courses, summers, planLength)} />}
         </main>
       </div>
 

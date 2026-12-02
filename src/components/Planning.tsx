@@ -1,17 +1,19 @@
 import { useEffect, useState } from 'react'
 import type { CSSProperties, DragEvent } from 'react'
-import { BLOCK_LABELS, canPlaceIn, courseKind, semesterCount, englishCount, ENGLISH_REQUIRED, hasEnglishVersion, KIND_LABELS, KINDS_BY_BLOCK, canSetStatus, displayName, dependentsOf, ELECTIVE_CATALOG, formatCredits, MAX_SEMESTER, MIN_SEMESTERS, prerequisitesOf, STATUS_LABELS, unmetPrerequisites } from '../plan'
+import { BLOCK_LABELS, canPlaceIn, courseKind, isSummer, loadLimit, periodLabel, periodShortLabel, planPeriods, semesterCount, summerAfter, englishCount, ENGLISH_REQUIRED, hasEnglishVersion, KIND_LABELS, KINDS_BY_BLOCK, canSetStatus, displayName, dependentsOf, ELECTIVE_CATALOG, formatCredits, MAX_SEMESTER, MIN_SEMESTERS, prerequisitesOf, STATUS_LABELS, unmetPrerequisites } from '../plan'
 import type { Block, Course, CourseStatus, ElectiveKind } from '../types'
 import type { CourseKind } from '../plan'
 import Icon from './Icon'
 
 export interface PlanningProps {
+  /** Veranos agregados (N + 0.5 = verano después del semestre N). */
+  summers: number[]
+  onSummersChange: (summers: number[]) => void
   /** Semestres que el alumno agregó al plan (guardados aparte, aunque estén vacíos). */
   minSemesters: number
   onMinSemestersChange: (length: number) => void
   courses: Course[]
   onCoursesChange: (courses: Course[]) => void
-  onViewProgress: () => void
   onSave: () => void
   onRevert: () => void
   isDirty: boolean
@@ -39,7 +41,7 @@ const ELECTIVE_TAGS: Record<ElectiveKind, string> = {
 
 const STATUSES: CourseStatus[] = ['pendiente', 'en-curso', 'cursada']
 
-export function Planning({ minSemesters, onMinSemestersChange, courses, onCoursesChange, onViewProgress, onSave, onRevert, isDirty, hasSaved, saving, reverting }: PlanningProps) {
+export function Planning({ summers, onSummersChange, minSemesters, onMinSemestersChange, courses, onCoursesChange, onSave, onRevert, isDirty, hasSaved, saving, reverting }: PlanningProps) {
   const [view, setView] = useState<View>('detalle')
   const [hoverId, setHoverId] = useState<string | null>(null)
   const [filter, setFilter] = useState<Filter>('todas')
@@ -83,8 +85,9 @@ export function Planning({ minSemesters, onMinSemestersChange, courses, onCourse
   const isVisible = (course: Course) => (filter === 'todas' || course.block === filter) && (kind === 'todas' || courseKind(course) === kind) && !(hideDone && course.status === 'cursada')
   const english = englishCount(courses)
   const count = Math.max(semesterCount(courses), minSemesters)
-  const semesters = Array.from({ length: count }, (_, index) => index + 1)
-  const lastIsEmpty = !courses.some((course) => course.plannedSemester === count)
+  const periods = planPeriods(courses, summers, minSemesters)
+  const lastIsEmpty = !courses.some((course) => Math.floor(course.plannedSemester) === count) && !summers.includes(summerAfter(count))
+  const availableSummers = Array.from({ length: count }, (_, index) => summerAfter(index + 1)).filter((period) => !periods.includes(period))
   const chooseFilter = (next: Filter) => { setFilter(next); setKind('todas') }
 
   const onDragStart = (event: DragEvent, course: Course) => {
@@ -182,9 +185,6 @@ export function Planning({ minSemesters, onMinSemestersChange, courses, onCourse
           <p className="eyebrow">Planeación académica</p>
           <h1 id="planning-title">Diseña tu siguiente etapa</h1>
         </div>
-        <div className="heading-actions">
-          <button className="button button--secondary" type="button" onClick={onViewProgress}>Ver progreso</button>
-        </div>
       </header>
 
       <div className="planning-toolbar" data-tutorial="planning-view-toggle">
@@ -220,14 +220,14 @@ export function Planning({ minSemesters, onMinSemestersChange, courses, onCourse
         </div>
       )}
 
-      <div className={`semester-board${view === 'completa' ? ' semester-board--overview' : ''}`} style={{ '--semesters': count } as CSSProperties} data-tutorial="course-planner">
-        {semesters.map((semester) => {
+      <div className={`semester-board${view === 'completa' ? ' semester-board--overview' : ''}`} style={{ '--semesters': periods.length } as CSSProperties} data-tutorial="course-planner">
+        {periods.map((semester) => {
           const inSemester = courses.filter((course) => course.plannedSemester === semester)
           const shown = inSemester.filter(isVisible)
           const credits = inSemester.reduce((sum, course) => sum + course.credits, 0)
           return (
             <section
-              className={`semester-column${dropSemester === semester ? ' is-drop-target' : ''}`}
+              className={`semester-column${isSummer(semester) ? ' semester-column--summer' : ''}${dropSemester === semester ? ' is-drop-target' : ''}`}
               key={semester}
               aria-labelledby={`semester-${semester}`}
               onDragOver={(event) => { if (draggingId) { event.preventDefault(); setDropSemester(semester) } }}
@@ -235,15 +235,24 @@ export function Planning({ minSemesters, onMinSemestersChange, courses, onCourse
               onDrop={(event) => onDrop(event, semester)}
             >
               <header className="semester-column__header">
-                <h2 id={`semester-${semester}`}>Semestre {semester}</h2>
+                <h2 id={`semester-${semester}`}>{view === 'completa' ? periodShortLabel(semester) : periodLabel(semester)}</h2>
                 <span>{formatCredits(credits)} cr.</span>
+                {isSummer(semester) && inSemester.length === 0 && (
+                  <button type="button" className="icon-button icon-button--sm" aria-label="Quitar este verano" title="Quitar este verano" onClick={() => onSummersChange(summers.filter((item) => item !== semester))}><Icon name="close" size={16} /></button>
+                )}
               </header>
+              {credits > loadLimit(semester) && (
+                <p className="semester-column__warn"><Icon name="alert" size={14} />Podrías exceder el límite de carga ({loadLimit(semester)} cr.)</p>
+              )}
               <div className="course-list">
                 {shown.map((course, shownIndex) => {
                   const requirements = prerequisitesOf(course, courses)
                   const unmet = unmetPrerequisites(course, courses)
-                  const previous = canPlaceIn(course, semester - 1, courses)
-                  const next = canPlaceIn(course, semester + 1, courses)
+                  const here = periods.indexOf(semester)
+                  const previousPeriod = periods[here - 1] ?? semester - 1
+                  const nextPeriod = periods[here + 1] ?? Math.floor(semester) + 1
+                  const previous = canPlaceIn(course, previousPeriod, courses)
+                  const next = canPlaceIn(course, nextPeriod, courses)
                   if (view === 'completa') {
                     const related = hoverId && (hoverId === course.id || prerequisitesOf(course, courses).some((item) => item.id === hoverId) || dependentsOf(course, courses).some((item) => item.id === hoverId))
                     return (
@@ -324,10 +333,10 @@ export function Planning({ minSemesters, onMinSemestersChange, courses, onCourse
                       </div>
 
                       <div className="course-card__move">
-                        <button type="button" className="icon-button" aria-label={`Mover a semestre ${semester - 1}`} aria-disabled={!previous.ok} title={previous.ok ? `Semestre ${semester - 1}` : previous.reason} onClick={() => moveTo(course, semester - 1)}><Icon name="chevron-left" size={16} /></button>
+                        <button type="button" className="icon-button" aria-label={`Mover a ${periodLabel(previousPeriod)}`} aria-disabled={!previous.ok} title={previous.ok ? periodLabel(previousPeriod) : previous.reason} onClick={() => moveTo(course, previousPeriod)}><Icon name="chevron-left" size={16} /></button>
                         <button type="button" className="icon-button" aria-label="Subir en el semestre" aria-disabled={shownIndex === 0} title="Subir" onClick={() => moveVertical(course, -1, shown)}><Icon name="chevron-up" size={16} /></button>
                         <button type="button" className="icon-button" aria-label="Bajar en el semestre" aria-disabled={shownIndex === shown.length - 1} title="Bajar" onClick={() => moveVertical(course, 1, shown)}><Icon name="chevron" size={16} /></button>
-                        <button type="button" className="icon-button" aria-label={`Mover a semestre ${semester + 1}`} aria-disabled={!next.ok} title={next.ok ? `Semestre ${semester + 1}` : next.reason} onClick={() => moveTo(course, semester + 1)}><Icon name="chevron-right" size={16} /></button>
+                        <button type="button" className="icon-button" aria-label={`Mover a ${periodLabel(nextPeriod)}`} aria-disabled={!next.ok} title={next.ok ? periodLabel(nextPeriod) : next.reason} onClick={() => moveTo(course, nextPeriod)}><Icon name="chevron-right" size={16} /></button>
                       </div>
                     </article>
                   )
@@ -341,6 +350,15 @@ export function Planning({ minSemesters, onMinSemestersChange, courses, onCourse
 
       <div className="planning-add">
         <button className="button button--secondary" type="button" disabled={count >= MAX_SEMESTER} onClick={() => onMinSemestersChange(count + 1)}>+ Agregar semestre</button>
+        {availableSummers.length > 0 && (
+          <label className="planning-add__summer">
+            <span className="sr-only">Agregar un verano</span>
+            <select className="select--action" value="" onChange={(event) => { if (event.target.value) onSummersChange([...summers, Number(event.target.value)]) }}>
+              <option value="">+ Agregar verano…</option>
+              {availableSummers.map((period) => <option key={period} value={period}>Después del semestre {Math.floor(period)}</option>)}
+            </select>
+          </label>
+        )}
         {count > MIN_SEMESTERS && lastIsEmpty && <button className="button button--secondary" type="button" onClick={() => onMinSemestersChange(count - 1)}>Quitar el semestre {count}</button>}
         {count > MIN_SEMESTERS && <span className="planning-add__note">Tu plan tiene {count} semestres.</span>}
       </div>

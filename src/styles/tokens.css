@@ -18,6 +18,7 @@
   - Controles (botones, campos, selectores): --control-h; compactos --control-h-sm; diminutos --control-h-xs.
     Botones y campos que están juntos en una pantalla miden lo mismo, sin tamaños propios por pantalla.
   - Títulos de página: siempre `.page-heading` con `.eyebrow` y un <h1> (mismo tamaño y alineación en todas las páginas).
+  - Acciones: `.button` (principal o secundario). Si una acción abre una lista, es `select.select--action`, con el mismo aspecto que un botón secundario.
   - Cambiar de vista (Detalle/Completa, Semestre/Mes/Semana/Día): siempre `.segmented-control`, nunca un menú desplegable.
   - Encabezados de calendarios y meses: `.band` (franja negra, texto blanco centrado).
   - Colores y esquinas: solo variables de este archivo. Una excepción se marca con el comentario "style-ok: motivo".
@@ -58,6 +59,8 @@
   --positive: #17694f;         /* texto verde sobre blanco */
   --danger: #b3261e;           /* mensajes de error, 6.5:1 sobre blanco */
   --danger-soft: #fdeceb;
+  --summer: #e0a526;            /* periodo de verano */
+  --summer-soft: #fff8e6;
   --positive-soft: #f1f9f5;     /* fondo de materias cursadas y avisos de éxito */
   --scrim: rgba(0, 0, 0, .64);  /* fondo detrás de las ventanas */
   --scrim-soft: rgba(0, 0, 0, .14); /* velo ligero del tutorial */

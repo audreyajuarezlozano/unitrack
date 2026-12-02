@@ -16,6 +16,10 @@
 .button:disabled { opacity: .45; }
 .button--full { width: 100%; }
 
+/* Acción que abre un menú (por ejemplo «+ Agregar verano»): se ve igual que un botón secundario. */
+select.select--action { width: auto; padding: 0 var(--space-4); border: 2px solid var(--ink); font-weight: 700; }
+select.select--action:hover:not(:disabled) { background: var(--orange-soft); border-color: var(--orange); }
+
 /* Principal: naranja fuerte con texto blanco. Hover: se invierte. */
 .button--primary { color: var(--white); background: var(--orange-strong); border-color: var(--orange-strong); }
 .button--primary:hover:not(:disabled) { color: var(--ink); background: var(--paper); border-color: var(--orange-strong); }
