@@ -1,31 +1,53 @@
 export type CourseStatus = 'pendiente' | 'en-curso' | 'cursada'
 
+/** Los tres bloques del plan de estudios. */
+export type Block = 'profesional' | 'interdisciplinario' | 'anahuac'
+
+/** Electivas: la materia concreta la elige el alumno de un catálogo que cambia cada semestre. */
+export type ElectiveKind = 'minor' | 'taller' | 'interdisciplinaria' | 'anahuac'
+
 export interface Course {
   id: string
+  code?: string
   name: string
   credits: number
-  semester: number
+  block: Block
+  /** Semestre en que el plan de referencia ubica la materia. */
+  recommendedSemester: number
+  /** Semestre en que el alumno planea cursarla. */
   plannedSemester: number
   status: CourseStatus
-  selected: boolean
-  kind?: 'normal' | 'electiva' | 'taller'
-  optionGroup?: string
+  /** Ids de las materias que deben cursarse antes (seriación). */
+  prerequisites: string[]
+  /** Solo en electivas: de qué tipo es. */
+  elective?: ElectiveKind
+  /** Solo en electivas: la materia que el alumno eligió. */
+  choice?: string
+  /** Pertenece a la Ruta Liderazgo-Emprendimiento. */
+  leRoute?: boolean
+}
+
+/** Lo único que se guarda por materia; el resto sale de la definición del plan. */
+export interface PlanEntry {
+  id: string
+  plannedSemester: number
+  status: CourseStatus
+  choice?: string
 }
 
 export interface StoredUser {
   id: string
   name: string
   email: string
+  password: string
   studentId: string
   career: string
   semester: number
   scholarship: string
   scholarshipPercent: number
-  passwordHash: string
-  passwordSalt: string
 }
 
-export interface SessionUser extends Omit<StoredUser, 'passwordHash' | 'passwordSalt'> {}
+export type SessionUser = Omit<StoredUser, 'password'>
 
 export interface UniversityEvent {
   id: string

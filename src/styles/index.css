@@ -1,0 +1,10 @@
+/* Punto de entrada de los estilos. El orden importa: primero variables, luego base. */
+@import './tokens.css';
+@import './base.css';
+@import './components.css';
+@import './layout.css';
+@import './auth.css';
+@import './planning.css';
+@import './progress.css';
+@import './calendar.css';
+@import './finance.css';

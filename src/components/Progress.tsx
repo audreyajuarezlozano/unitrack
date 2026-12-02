@@ -1,5 +1,5 @@
-import { useMemo } from 'react'
 import type { CSSProperties } from 'react'
+import { BLOCK_LABELS, displayName, formatCredits, STATUS_LABELS as ALL_STATUS_LABELS, totalsByBlock } from '../plan'
 import type { Course, CourseStatus } from '../types'
 
 export interface ProgressProps {
@@ -9,27 +9,12 @@ export interface ProgressProps {
 
 const STATUS_LABELS: Record<CourseStatus, string> = {
   cursada: 'Cursadas',
-  'en-curso': 'En curso',
+  'en-curso': ALL_STATUS_LABELS['en-curso'],
   pendiente: 'Pendientes',
 }
 
-function normalizedPlan(courses: Course[]): Course[] {
-  const normal = courses.filter((course) => !course.optionGroup)
-  const groups = new Map<string, Course[]>()
-  courses.forEach((course) => {
-    if (!course.optionGroup) return
-    groups.set(course.optionGroup, [...(groups.get(course.optionGroup) ?? []), course])
-  })
-  const onePerGroup = [...groups.values()].map((options) => {
-    const chosen = options.find((course) => course.selected)
-    if (chosen) return chosen
-    return { ...options[0], id: `pending-${options[0].optionGroup}`, name: 'Taller electivo por elegir', status: 'pendiente' as const, selected: false }
-  })
-  return [...normal, ...onePerGroup]
-}
-
 export function Progress({ courses, onBack }: ProgressProps) {
-  const plan = useMemo(() => normalizedPlan(courses), [courses])
+  const plan = courses
   const totalCredits = plan.reduce((sum, course) => sum + course.credits, 0)
   const completedCredits = plan.filter((course) => course.status === 'cursada').reduce((sum, course) => sum + course.credits, 0)
   const currentCredits = plan.filter((course) => course.status === 'en-curso').reduce((sum, course) => sum + course.credits, 0)
@@ -55,7 +40,6 @@ export function Progress({ courses, onBack }: ProgressProps) {
           <button className="back-link" type="button" onClick={onBack}>← Volver a Planeación</button>
           <p className="eyebrow">Progreso académico</p>
           <h1 id="progress-title">Tu recorrido, de un vistazo</h1>
-          <p className="page-intro">Consulta el avance de tu plan académico por créditos y materias cursadas.</p>
         </div>
       </header>
 
@@ -70,14 +54,29 @@ export function Progress({ courses, onBack }: ProgressProps) {
       </div>
 
       <div className="metric-grid">
-        <article className="metric-card"><span>Créditos completados</span><strong>{completedCredits}</strong><small>de {totalCredits} totales</small></article>
-        <article className="metric-card"><span>Créditos pendientes</span><strong>{pendingCredits}</strong><small>incluye {currentCredits} en curso</small></article>
+        <article className="metric-card"><span>Créditos completados</span><strong>{formatCredits(completedCredits)}</strong><small>de {formatCredits(totalCredits)} totales</small></article>
+        <article className="metric-card"><span>Créditos pendientes</span><strong>{formatCredits(pendingCredits)}</strong><small>incluye {formatCredits(currentCredits)} en curso</small></article>
         <article className="metric-card"><span>Materias cursadas</span><strong>{plan.filter((course) => course.status === 'cursada').length}</strong><small>de {plan.length} materias</small></article>
       </div>
 
+      <section className="progress-blocks" aria-labelledby="blocks-title">
+        <div className="section-heading">
+          <h2 id="blocks-title">Créditos por bloque</h2>
+        </div>
+        <div className="block-summary">
+          {totalsByBlock(plan).map((item) => (
+            <article className={`block-stat block-stat--${item.block}`} key={item.block}>
+              <span>{BLOCK_LABELS[item.block]}</span>
+              <strong>{formatCredits(item.done)}<small> / {formatCredits(item.total)} cr.</small></strong>
+              <div className="block-stat__bar" style={{ '--done': `${(item.done / item.total) * 100}%`, '--current': `${(item.current / item.total) * 100}%` } as CSSProperties} />
+            </article>
+          ))}
+        </div>
+      </section>
+
       <section className="progress-chart" aria-labelledby="chart-title">
         <div className="section-heading">
-          <div><p className="eyebrow">Distribución</p><h2 id="chart-title">Créditos por estado</h2></div>
+          <h2 id="chart-title">Créditos por estado</h2>
         </div>
         <div className="stacked-bar" role="img" aria-label={`${completedCredits} créditos cursados, ${currentCredits} en curso y ${Math.max(0, totalCredits - completedCredits - currentCredits)} pendientes`}>
           <span className="stacked-bar__completed" style={{ width: `${percentage}%` }} />
@@ -85,9 +84,9 @@ export function Progress({ courses, onBack }: ProgressProps) {
           <span className="stacked-bar__pending" />
         </div>
         <ul className="chart-legend">
-          <li><span className="legend-dot legend-dot--completed" /> Cursados: {completedCredits}</li>
-          <li><span className="legend-dot legend-dot--current" /> En curso: {currentCredits}</li>
-          <li><span className="legend-dot legend-dot--pending" /> Pendientes: {Math.max(0, totalCredits - completedCredits - currentCredits)}</li>
+          <li><span className="legend-dot legend-dot--completed" /> Cursados: {formatCredits(completedCredits)}</li>
+          <li><span className="legend-dot legend-dot--current" /> En curso: {formatCredits(currentCredits)}</li>
+          <li><span className="legend-dot legend-dot--pending" /> Pendientes: {formatCredits(Math.max(0, totalCredits - completedCredits - currentCredits))}</li>
         </ul>
       </section>
 
@@ -98,7 +97,7 @@ export function Progress({ courses, onBack }: ProgressProps) {
             <section className={`status-list status-list--${status}`} key={status} aria-labelledby={`status-${status}`}>
               <header><h2 id={`status-${status}`}>{STATUS_LABELS[status]}</h2><span>{matches.length}</span></header>
               {matches.length === 0 ? <p className="status-list__empty">No hay materias en este estado.</p> : (
-                <ul>{matches.map((course) => <li key={course.id}><span>{course.name}</span><strong>{course.credits} cr.</strong></li>)}</ul>
+                <ul>{matches.map((course) => <li key={course.id}><span>{displayName(course)}</span><strong>{formatCredits(course.credits)} cr.</strong></li>)}</ul>
               )}
             </section>
           )

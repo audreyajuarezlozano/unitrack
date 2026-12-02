@@ -1,0 +1,125 @@
+/* Estructura de la app: barra lateral, barra superior y navegación móvil */
+.app-shell { min-height: 100vh; background: var(--paper); }
+.app-shell.is-collapsed { --sidebar-w: var(--sidebar-w-collapsed); }
+
+/* ── Barra lateral ─────────────────────────────────────── */
+.sidebar {
+  position: fixed; z-index: 30; inset: 0 auto 0 0;
+  width: var(--sidebar-w);
+  padding: 26px 16px 20px;
+  display: flex; flex-direction: column;
+  color: var(--ink); background: var(--paper);
+  border-right: 3px solid var(--ink);
+  overflow: hidden;
+  transition: width .2s ease;
+}
+.sidebar-brand { display: grid; gap: 8px; padding: 0 6px 24px; }
+.sidebar-brand .unitrack-logo__mark { width: 50px; }
+.sidebar-brand .unitrack-logo__word { font-size: 1.45rem; }
+
+.main-nav { display: grid; gap: 7px; margin: 0 6px; padding-top: 20px; border-top: 5px solid var(--orange); }
+.nav-item {
+  width: 100%; min-height: 49px; padding: 0 14px;
+  border: 0; border-left: 3px solid transparent; border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  display: flex; align-items: center; gap: 13px;
+  color: var(--ink); background: transparent; text-align: left; font-weight: 700; white-space: nowrap;
+  transition: background var(--transition);
+}
+.nav-item:hover { background: var(--orange-soft); border-left-color: var(--orange); }
+.nav-item.active { color: #fff; background: var(--orange-strong); border-left-color: var(--orange-strong); }
+
+.sidebar-foot { margin-top: auto; padding-top: 16px; border-top: 2px solid var(--ink); display: grid; gap: 12px; }
+.sidebar-toggle {
+  min-height: 42px; padding: 0 12px;
+  border: 2px solid transparent; border-radius: var(--radius-sm);
+  display: flex; align-items: center; gap: 10px;
+  color: var(--ink); background: transparent; font-weight: 700; white-space: nowrap;
+  transition: background var(--transition), border-color var(--transition);
+}
+.sidebar-toggle:hover { background: var(--orange-soft); border-color: var(--orange); }
+.sidebar-toggle .icon { transition: transform .2s ease; }
+.is-collapsed .sidebar-toggle .icon { transform: scaleX(-1); }
+
+.semester-mini { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 12px; padding: 12px 16px; border: var(--border); border-radius: var(--radius-sm); }
+.semester-mini > span { color: var(--orange-ink); font-size: .68rem; font-weight: 800; letter-spacing: .12em; }
+.semester-mini strong { font-size: 1.45rem; line-height: 1; }
+
+/* Barra contraída: solo íconos */
+.is-collapsed .sidebar { padding-inline: 12px; }
+.is-collapsed .sidebar-brand { justify-items: center; padding-inline: 0; }
+.is-collapsed .nav-item span,
+.is-collapsed .sidebar-toggle span { display: none; }
+.is-collapsed .main-nav { margin-inline: 0; }
+.is-collapsed .nav-item,
+.is-collapsed .sidebar-toggle { justify-content: center; padding: 0; }
+.is-collapsed .semester-mini { grid-template-columns: 1fr; gap: 4px; padding: 10px 4px; justify-items: center; }
+.is-collapsed .semester-mini strong { font-size: 1.2rem; }
+
+/* ── Zona de trabajo y barra superior ──────────────────── */
+.workspace { min-height: 100vh; margin-left: var(--sidebar-w); transition: margin-left .2s ease; }
+.topbar {
+  position: sticky; top: 0; z-index: 25;
+  height: var(--topbar-h); padding: 0 clamp(24px, 3vw, 48px);
+  display: flex; justify-content: flex-end; align-items: center;
+  border-bottom: 3px solid var(--orange); background: var(--paper);
+}
+.topbar-actions { display: flex; align-items: center; gap: 13px; }
+.help-button {
+  min-height: 40px; padding: 0 12px;
+  border: 2px solid transparent; border-radius: var(--radius-sm);
+  display: flex; align-items: center; gap: 7px;
+  color: var(--ink); background: transparent; font-weight: 700;
+  transition: background var(--transition), border-color var(--transition);
+}
+.help-button:hover { background: var(--orange-soft); border-color: var(--orange); }
+.mobile-brand { display: none; align-items: center; gap: 10px; font-weight: 900; letter-spacing: .08em; }
+
+.user-menu { position: relative; }
+.user-menu summary { list-style: none; padding: 4px 8px 4px 16px; border: 2px solid transparent; border-radius: var(--radius-sm); display: flex; align-items: center; gap: 10px; transition: background var(--transition), border-color var(--transition); }
+.user-menu summary:hover { background: var(--orange-soft); border-color: var(--orange); }
+.user-menu summary::-webkit-details-marker { display: none; }
+.user-menu[open] summary .icon { transform: rotate(180deg); }
+.avatar { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; color: #fff; background: var(--orange-strong); font-size: .78rem; font-weight: 800; }
+.user-summary { display: grid; min-width: 130px; }
+.user-summary strong { max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .85rem; }
+.user-summary small { font-size: .72rem; }
+.user-popover { position: absolute; z-index: 40; top: calc(100% + 14px); right: 0; width: 310px; padding: 21px; border: var(--border); border-top: 6px solid var(--orange); border-radius: var(--radius-lg); background: var(--paper); box-shadow: var(--shadow-pop); display: grid; gap: 9px; }
+.user-popover > strong { font-size: 1.05rem; }
+.user-popover dl { margin: 4px 0 8px; }
+.user-popover dl div { display: flex; justify-content: space-between; gap: 15px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: .8rem; }
+.user-popover dt { color: var(--muted); }
+.user-popover dd { margin: 0; font-weight: 700; text-align: right; }
+
+.content { max-width: 1660px; margin: 0 auto; padding: clamp(26px, 3.2vw, 52px); }
+.mobile-nav { display: none; }
+
+/* ── Logotipo ──────────────────────────────────────────── */
+.unitrack-logo { display: inline-flex; align-items: center; gap: 12px; color: var(--orange); line-height: 1; flex: 0 0 auto; }
+.unitrack-logo__mark { width: 70px; height: auto; aspect-ratio: 80 / 74; display: block; overflow: visible; flex: 0 0 auto; }
+.unitrack-logo__word { color: var(--ink); font-size: 1.48rem; font-weight: 800; letter-spacing: -.05em; }
+.unitrack-logo--inverse, .unitrack-logo--inverse .unitrack-logo__word { color: #fff; }
+.unitrack-logo--compact .unitrack-logo__mark { width: 42px; }
+.unitrack-logo__image { display: block; width: auto; height: 56px; }
+.unitrack-logo--compact .unitrack-logo__image { height: 44px; }
+.sidebar-brand .unitrack-logo__image { height: 60px; }
+.is-collapsed .sidebar-brand .unitrack-logo__image { height: 46px; }
+
+@media (max-width: 780px) {
+  .sidebar { display: none; }
+  .workspace { margin-left: 0; }
+  .topbar { height: 64px; padding: 0 16px; justify-content: space-between; }
+  .topbar .mobile-brand { display: flex; margin: 0; }
+  .help-button span, .user-summary, .user-menu summary > .icon { display: none; }
+  .user-menu summary { padding: 0; }
+  .user-popover { position: fixed; top: 69px; right: 12px; width: min(310px, calc(100vw - 24px)); }
+  .content { padding: 22px 15px 32px; }
+  .mobile-nav {
+    position: fixed; z-index: 60; inset: auto 0 0; height: 68px;
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    border-top: 3px solid var(--ink); background: var(--paper);
+  }
+  .mobile-nav button { border: 0; color: var(--ink); background: transparent; display: grid; place-items: center; align-content: center; gap: 3px; font-size: .68rem; font-weight: 700; transition: background var(--transition); }
+  .mobile-nav button:hover { background: var(--orange-soft); }
+  .mobile-nav button.active { color: #fff; background: var(--orange-strong); }
+  .mobile-nav .icon { width: 20px; height: 20px; }
+}

@@ -1,0 +1,157 @@
+/* Componentes compartidos: botones, campos, avisos, ventanas y tutorial */
+
+/* ── Botones ───────────────────────────────────────────── */
+.button {
+  min-height: 44px;
+  padding: .6rem 1.1rem;
+  border: 2px solid transparent;
+  border-radius: var(--radius-sm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  font-weight: 700;
+  transition: background var(--transition), border-color var(--transition), color var(--transition);
+}
+.button:disabled { opacity: .45; }
+.button--full { width: 100%; }
+
+/* Principal: naranja fuerte con texto blanco. Hover: se invierte. */
+.button--primary { color: #fff; background: var(--orange-strong); border-color: var(--orange-strong); }
+.button--primary:hover:not(:disabled) { color: var(--ink); background: var(--paper); border-color: var(--orange-strong); }
+.button--primary .spinner { border-color: rgba(255, 255, 255, .4); border-top-color: #fff; }
+
+/* Secundario: blanco con borde negro. Hover: tinte naranja. */
+.button--secondary { color: var(--ink); background: var(--paper); border-color: var(--ink); }
+.button--secondary:hover:not(:disabled) { background: var(--orange-soft); border-color: var(--orange); }
+
+.icon-button {
+  display: inline-grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-sm);
+  color: var(--ink);
+  background: var(--paper);
+  transition: background var(--transition), border-color var(--transition);
+}
+.icon-button:hover:not(:disabled) { background: var(--orange-soft); border-color: var(--orange); }
+
+.text-button, .back-link { padding: .5rem; border: 0; color: var(--orange-ink); background: transparent; font-weight: 700; transition: color var(--transition); }
+.text-button:hover, .back-link:hover { color: var(--ink); text-decoration: underline; }
+.back-link { margin: 0 0 20px; padding: 0; font-size: .8rem; }
+
+/* ── Campos de formulario ──────────────────────────────── */
+.form-stack { display: grid; gap: 17px; max-width: 520px; }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px 18px; margin-bottom: 20px; }
+.field { display: grid; align-content: start; gap: 7px; color: var(--ink); font-size: .86rem; font-weight: 700; }
+.field.span-2 { grid-column: span 2; }
+.field input, .field select, .calendar-filter input, .calendar-view-select select {
+  width: 100%;
+  min-height: 48px;
+  padding: .7rem .8rem;
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius-sm);
+  color: var(--ink);
+  background: var(--paper);
+  font-weight: 500;
+  transition: border-color var(--transition), background var(--transition);
+}
+.field input:hover:not(:disabled), .field select:hover:not(:disabled), .calendar-filter input:hover, .calendar-view-select select:hover { border-color: var(--orange); background: var(--orange-soft); }
+.field input:disabled { color: var(--muted); background: var(--surface-soft); }
+.field--compact { margin-top: 8px; gap: 4px; font-size: .68rem; }
+.field--compact select { min-height: 36px; padding: .4rem .55rem; font-size: .75rem; }
+.field input[aria-invalid="true"], .field select[aria-invalid="true"] { border-color: var(--danger); box-shadow: inset 0 0 0 1px var(--danger); background: var(--danger-soft); }
+.field-error { display: flex; align-items: center; gap: 5px; color: var(--danger); font-size: .8rem; font-weight: 700; line-height: 1.35; }
+.input-suffix { position: relative; display: grid; align-items: center; }
+.input-suffix > span { position: absolute; right: 13px; color: var(--muted); pointer-events: none; }
+.input-suffix input { padding-right: 35px; }
+
+/* Contraseña con ojito */
+.password-field { position: relative; display: grid; align-items: center; }
+.password-field input { padding-right: 52px; }
+.password-toggle {
+  position: absolute; right: 6px;
+  width: 38px; height: 38px;
+  display: grid; place-items: center;
+  border: 0; border-radius: var(--radius-sm);
+  color: var(--ink); background: transparent;
+  transition: background var(--transition);
+}
+.password-toggle:hover { background: var(--orange-soft); }
+
+.check-row { display: flex; align-items: center; gap: 8px; color: var(--ink); font-size: .8rem; }
+.check-row input { accent-color: var(--orange); width: 16px; height: 16px; }
+
+/* ── Avisos ────────────────────────────────────────────── */
+/* Acciones al final de un formulario: botón principal y enlace, centrados y con el mismo espacio */
+.form-actions { display: grid; gap: 6px; justify-items: center; }
+.form-actions .button--full { justify-self: stretch; }
+
+/* Avisos: ícono + color para que no dependan solo del color */
+.alert { padding: .8rem .95rem; border: 2px solid var(--control-border); border-radius: var(--radius-sm); display: flex; align-items: flex-start; gap: 10px; color: var(--ink); background: var(--paper); font-size: .88rem; font-weight: 600; line-height: 1.45; }
+.alert .icon { margin-top: 1px; }
+.alert--error { border-color: var(--danger); background: var(--danger-soft); }
+.alert--error .icon { color: var(--danger); }
+.alert--success { border-color: var(--positive); background: #eef8f3; }
+.alert--success .icon { color: var(--positive); }
+
+.toast { position: fixed; z-index: 200; right: 28px; bottom: 28px; min-width: 220px; padding: 13px 17px; border-left: 6px solid var(--orange); border-radius: var(--radius-sm); display: flex; align-items: center; gap: 10px; color: #fff; background: var(--ink); box-shadow: var(--shadow-pop); font-weight: 700; animation: toast-in .25s ease both; }
+.toast span { width: 24px; height: 24px; border: 1px solid rgba(255, 255, 255, .6); border-radius: 50%; display: grid; place-items: center; }
+.toast--success { border-left-color: var(--talleres); }
+@keyframes toast-in { from { transform: translateY(14px); opacity: 0; } }
+
+/* ── Ventanas (modal) y tutorial ───────────────────────── */
+.modal-backdrop { position: fixed; z-index: 100; inset: 0; padding: 24px; display: grid; place-items: center; background: rgba(0, 0, 0, .64); }
+.modal-card, .tutorial-card {
+  position: relative;
+  padding: 30px;
+  border: var(--border);
+  border-top: 8px solid var(--orange);
+  border-radius: var(--radius-lg);
+  background: var(--paper);
+  box-shadow: var(--shadow-hard);
+}
+.modal-card { width: min(100%, 520px); }
+.modal-card--compact { width: min(100%, 430px); text-align: center; }
+.modal-card h2 { margin: 14px 0 8px; font-size: 1.55rem; letter-spacing: -.025em; }
+.modal-card p { color: var(--muted); line-height: 1.55; }
+.modal-close { position: absolute; top: 14px; right: 14px; }
+.modal-icon { width: 54px; height: 54px; margin: 0 auto; border: 2px solid var(--orange); border-radius: var(--radius-sm); display: grid; place-items: center; color: var(--orange-ink); background: var(--paper); }
+.modal-actions { display: flex; justify-content: center; gap: 10px; margin-top: 22px; }
+
+.tutorial-layer { position: fixed; z-index: 90; inset: 0; pointer-events: none; background: rgba(0, 0, 0, .12); }
+.tutorial-card { pointer-events: auto; position: absolute; right: 30px; bottom: 30px; width: min(390px, calc(100vw - 40px)); padding: 27px; }
+.tutorial-close { position: absolute; right: 12px; top: 12px; width: 36px; height: 36px; }
+.tutorial-kicker { display: flex; align-items: center; gap: 8px; padding-right: 30px; color: var(--orange-ink); font-size: .7rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.tutorial-kicker span { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; color: #fff; background: var(--orange-strong); }
+.tutorial-card h2 { margin: 16px 0 7px; font-size: 1.45rem; letter-spacing: -.025em; }
+.tutorial-card > p { color: var(--muted); line-height: 1.55; }
+.tutorial-dots { display: flex; gap: 5px; margin: 18px 0; }
+.tutorial-dots span { width: 6px; height: 6px; border-radius: var(--radius-pill); background: var(--control-border); }
+.tutorial-dots span.active { width: 23px; background: var(--orange); }
+.tutorial-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 19px; }
+.tutorial-focus { position: relative; z-index: 89 !important; box-shadow: 0 0 0 4px var(--orange), 0 0 0 9999px rgba(0, 0, 0, .16) !important; }
+
+/* ── Selector segmentado ───────────────────────────────── */
+.segmented-control { margin: 0; padding: 3px; border: 1px solid var(--control-border); border-radius: var(--radius-sm); background: var(--surface-soft); display: flex; }
+.segmented-control button { min-height: 34px; padding: 0 12px; border: 0; border-radius: 6px; color: var(--ink); background: transparent; font-size: .78rem; font-weight: 700; transition: background var(--transition); }
+.segmented-control button:hover { background: var(--orange-soft); }
+.segmented-control button.is-active { background: var(--paper); box-shadow: inset 0 -3px 0 var(--orange); }
+
+@media (max-width: 780px) {
+  .modal-backdrop { padding: 14px; }
+  .modal-card { padding: 24px 20px; }
+  .toast { right: 14px; bottom: 82px; left: 14px; }
+  .tutorial-card { right: 15px; bottom: 82px; }
+  .tutorial-focus { z-index: auto !important; box-shadow: 0 0 0 3px var(--orange) !important; }
+  .form-grid { grid-template-columns: 1fr; }
+  .field.span-2 { grid-column: auto; }
+}
+
+@media (max-width: 440px) {
+  .segmented-control { width: 100%; }
+  .segmented-control button { flex: 1; }
+}

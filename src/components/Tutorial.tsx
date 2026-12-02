@@ -7,9 +7,9 @@ interface TutorialProps {
 }
 
 const steps = [
-  { target: 'main-navigation', label: 'Navegación principal', title: 'Tres espacios, un mismo plan', text: 'Cambia entre Planeación, Progreso y Calendario desde esta barra.' },
-  { target: 'planning-view-toggle', label: 'Control de visualización', title: 'Mira el plan a tu manera', text: 'Alterna entre la vista por semestres y una lista compacta.' },
-  { target: 'course-planner', label: 'Materias', title: 'Selecciona y organiza', text: 'Marca materias, cambia su estado y muévelas al semestre que quieras planear.' },
+  { target: 'main-navigation', label: 'Navegación principal', title: 'Cuatro espacios, un mismo plan', text: 'Cambia entre Planeación, Progreso, Calendario y Finanzas desde esta barra.' },
+  { target: 'planning-view-toggle', label: 'Bloques', title: 'Filtra por bloque', text: 'Muestra solo las materias Profesionales, Interdisciplinarias o Anáhuac, u oculta las que ya cursaste.' },
+  { target: 'course-planner', label: 'Materias', title: 'Arrastra y organiza', text: 'Mueve cada materia a otro semestre arrastrándola o con las flechas. Las materias seriadas avisan qué debes cursar antes.' },
   { target: 'planning-actions', label: 'Guardar y revertir', title: 'Tus cambios bajo control', text: 'Guarda una versión o vuelve al último guardado sin perder tu cuenta.' },
 ]
 
@@ -56,8 +56,8 @@ export default function Tutorial({ open, onClose }: TutorialProps) {
         <div className="tutorial-dots" aria-label={`Paso ${step + 1} de ${steps.length}`}>{steps.map((_, index) => <span key={index} className={index === step ? 'active' : ''} />)}</div>
         <label className="check-row"><input type="checkbox" checked={neverShow} onChange={(event) => setNeverShow(event.target.checked)} /> <span>No volver a mostrar</span></label>
         <div className="tutorial-actions">
-          <button className="button ghost" type="button" disabled={step === 0} onClick={() => setStep((currentStep) => currentStep - 1)}>Anterior</button>
-          <button className="button primary" type="button" onClick={() => step === steps.length - 1 ? onClose(neverShow, true) : setStep((currentStep) => currentStep + 1)}>{step === steps.length - 1 ? 'Terminar' : 'Siguiente'}</button>
+          <button className="button button--secondary" type="button" disabled={step === 0} onClick={() => setStep((currentStep) => currentStep - 1)}>Anterior</button>
+          <button className="button button--primary" type="button" onClick={() => step === steps.length - 1 ? onClose(neverShow, true) : setStep((currentStep) => currentStep + 1)}>{step === steps.length - 1 ? 'Terminar' : 'Siguiente'}</button>
         </div>
       </section>
     </div>

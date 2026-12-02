@@ -1,0 +1,36 @@
+/* Finanzas */
+.finance-layout { display: grid; grid-template-columns: minmax(300px, .88fr) minmax(360px, 1.12fr); gap: 22px; align-items: stretch; }
+.finance-form { padding: clamp(22px, 3vw, 34px); border: var(--border); border-top: 7px solid var(--servicio); border-radius: var(--radius-lg); background: var(--paper); display: grid; align-content: start; gap: 17px; }
+.finance-form__header { display: flex; gap: 13px; align-items: center; margin-bottom: 6px; }
+.finance-form__header h2 { margin: 0; font-size: 1.2rem; }
+.finance-symbol { width: 45px; height: 45px; border: var(--border); border-radius: var(--radius-sm); display: grid; place-items: center; color: var(--ink); background: var(--servicio); }
+
+.credit-value { padding: 15px 16px; border: var(--border); border-left: 7px solid var(--orange); border-radius: var(--radius-sm); background: var(--paper); display: grid; gap: 4px; }
+.credit-value span { color: var(--orange-ink); font-size: .72rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.credit-value strong { font-size: .98rem; }
+
+.scholarship-box { display: grid; grid-template-columns: 1fr 128px; gap: 15px; padding: 16px; border: var(--border); border-radius: var(--radius-sm); background: var(--talleres); }
+.scholarship-box > div { display: grid; align-content: center; gap: 3px; }
+.scholarship-box .eyebrow, .scholarship-box label { color: var(--ink); }
+.scholarship-box .eyebrow { font-size: .66rem; }
+.scholarship-box strong { font-size: .98rem; }
+.scholarship-box label { display: grid; gap: 6px; font-size: .75rem; font-weight: 700; }
+.scholarship-box input { min-height: 42px; }
+
+.finance-summary { position: relative; min-height: 430px; padding: clamp(26px, 4vw, 48px); border: 7px solid var(--orange); border-radius: var(--radius-lg); overflow: hidden; background: var(--paper); }
+.finance-summary::after { content: ""; position: absolute; width: 330px; height: 330px; top: -175px; right: -130px; border: 1px solid var(--deportes); border-radius: 50%; box-shadow: 0 0 0 45px rgba(169, 187, 83, .12); }
+.finance-summary > * { position: relative; z-index: 1; }
+.finance-monthly { display: block; margin: 10px 0 3px; color: var(--orange); font-size: clamp(2.8rem, 5vw, 4.7rem); letter-spacing: -.065em; }
+.finance-installments { font-size: .9rem; }
+.finance-breakdown { margin-top: 34px; padding-top: 16px; border-top: 2px solid var(--ink); display: grid; gap: 12px; }
+.finance-breakdown div { display: grid; grid-template-columns: 1fr auto; gap: 4px 14px; font-size: .86rem; }
+.finance-breakdown strong { grid-column: 1 / -1; color: var(--muted); font-size: .76rem; font-weight: 500; }
+.finance-breakdown b { grid-column: 2; grid-row: 1 / span 2; align-self: center; font-size: 1rem; }
+.finance-breakdown .discount { color: var(--positive); }
+.finance-breakdown .total { margin-top: 5px; padding-top: 14px; border-top: 2px solid var(--ink); }
+.finance-breakdown .total b { font-size: 1.25rem; }
+
+@media (max-width: 780px) {
+  .finance-layout { grid-template-columns: 1fr; }
+  .finance-summary { min-height: 330px; }
+}

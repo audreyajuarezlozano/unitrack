@@ -27,15 +27,14 @@ export default function Finance({ scholarship, scholarshipPercent }: FinanceProp
         <div>
           <span className="eyebrow">Finanzas académicas</span>
           <h1 id="finance-title">Proyecta tu colegiatura</h1>
-          <p className="page-intro">Consulta una estimación de tus mensualidades según la carga de créditos y el descuento de tu beca.</p>
         </div>
       </header>
 
       <div className="finance-layout">
         <form className="finance-form" onSubmit={(event) => event.preventDefault()}>
-          <div className="finance-form__header"><span className="finance-symbol"><Icon name="finance" size={23} /></span><div><h2>Datos de tu carga</h2><p>Actualiza los valores de acuerdo con tu inscripción.</p></div></div>
+          <div className="finance-form__header"><span className="finance-symbol"><Icon name="finance" size={23} /></span><h2>Datos de tu carga</h2></div>
           <label className="field"><span>Créditos cargados</span><input type="number" min="0" max="80" value={credits} onChange={(e) => setCredits(Number(e.target.value))} /></label>
-          <div className="credit-value"><span>Valor estimado por crédito</span><strong>Diseño Multimedia · {money.format(pricePerCredit)}</strong><small>Importe estimado por crédito académico.</small></div>
+          <div className="credit-value"><span>Valor estimado por crédito</span><strong>Diseño Multimedia · {money.format(pricePerCredit)}</strong></div>
           <label className="field"><span>Número de mensualidades</span><input type="number" min="1" max="12" value={installments} onChange={(e) => setInstallments(Number(e.target.value))} /></label>
           <div className="scholarship-box"><div><span className="eyebrow">Beca registrada</span><strong>{scholarship || 'Sin beca'}</strong></div><label><span>Descuento</span><div className="input-suffix"><input type="number" min="0" max="100" value={discountPercent} onChange={(e) => setDiscountPercent(Number(e.target.value))} /><span>%</span></div></label></div>
         </form>

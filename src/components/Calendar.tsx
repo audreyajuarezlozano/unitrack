@@ -1,21 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { createDemoEvents } from '../data'
+import { addDays, addMonths, formatLongDate, parseDateKey, startOfWeek, toDateKey } from '../lib/dates'
 import type { UniversityEvent } from '../types'
+import Icon from './Icon'
 import SignalIcon from './SignalIcon'
 
 type CalendarView = 'mes' | 'semana' | 'dia'
 type CalendarSignal = NonNullable<UniversityEvent['signal']>
 
 const WEEKDAYS_SHORT = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom']
-
-const CATEGORY_META: Record<
-  UniversityEvent['category'],
-  { label: string; icon: 'circle' | 'diamond' | 'star' | 'triangle' | 'striped' }
-> = {
-  academico: { label: 'Académico', icon: 'circle' },
-  tramite: { label: 'Trámite', icon: 'diamond' },
-  comunidad: { label: 'Comunidad', icon: 'star' },
-  receso: { label: 'Receso', icon: 'striped' },
-}
 
 const SIGNAL_META: Record<CalendarSignal, { label: string; icon: 'circle' | 'diamond' | 'triangle' | 'striped' | 'hexagon' }> = {
   'course-adjustment': { label: 'Ajuste en selección de cursos', icon: 'circle' },
@@ -27,129 +20,6 @@ const SIGNAL_META: Record<CalendarSignal, { label: string; icon: 'circle' | 'dia
   'service-social': { label: 'Pláticas de servicio social', icon: 'hexagon' },
   'second-evaluation': { label: 'Segunda evaluación parcial', icon: 'triangle' },
 }
-
-const addDays = (date: Date, amount: number) => {
-  const next = new Date(date)
-  next.setDate(next.getDate() + amount)
-  return next
-}
-
-const addMonths = (date: Date, amount: number) => {
-  const next = new Date(date.getFullYear(), date.getMonth() + amount, 1)
-  return next
-}
-
-const startOfWeek = (date: Date) => {
-  const next = new Date(date)
-  const mondayOffset = (next.getDay() + 6) % 7
-  next.setDate(next.getDate() - mondayOffset)
-  next.setHours(0, 0, 0, 0)
-  return next
-}
-
-const toDateKey = (date: Date) => {
-  const year = date.getFullYear()
-  const month = String(date.getMonth() + 1).padStart(2, '0')
-  const day = String(date.getDate()).padStart(2, '0')
-  return `${year}-${month}-${day}`
-}
-
-const parseDateKey = (value: string) => {
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value)
-  if (!match) return null
-
-  const year = Number(match[1])
-  const month = Number(match[2])
-  const day = Number(match[3])
-  const parsed = new Date(year, month - 1, day)
-
-  if (
-    parsed.getFullYear() !== year ||
-    parsed.getMonth() !== month - 1 ||
-    parsed.getDate() !== day
-  ) {
-    return null
-  }
-
-  return parsed
-}
-
-const formatLongDate = (date: Date) =>
-  new Intl.DateTimeFormat('es-MX', {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  }).format(date)
-
-const createDemoEvents = (today: Date): UniversityEvent[] => [
-  {
-    id: 'CAL-EVT-001',
-    title: 'Ajuste en selección de cursos',
-    date: toDateKey(addDays(today, -2)),
-    start: '09:00',
-    end: '13:00',
-    category: 'tramite',
-    signal: 'course-adjustment',
-    location: 'Servicios Escolares',
-    description: 'Periodo para ajustar la selección de cursos.',
-  },
-  {
-    id: 'CAL-EVT-002',
-    title: 'Inicio del semestre',
-    date: toDateKey(today),
-    start: '10:00',
-    end: '11:30',
-    category: 'academico',
-    signal: 'semester-start',
-    location: 'Aula B-204',
-    description: 'Inicio del periodo académico agosto–diciembre.',
-  },
-  {
-    id: 'CAL-EVT-003',
-    title: 'Pláticas de servicio social',
-    date: toDateKey(today),
-    start: '16:00',
-    end: '19:00',
-    category: 'comunidad',
-    signal: 'service-social',
-    location: 'Explanada central',
-    description: 'Sesiones informativas sobre servicio social.',
-  },
-  {
-    id: 'CAL-EVT-004',
-    title: 'Periodo para primera evaluación parcial',
-    date: toDateKey(addDays(today, 2)),
-    start: '08:00',
-    end: '09:00',
-    category: 'academico',
-    signal: 'first-evaluation',
-    location: 'Plataforma institucional',
-    description: 'Periodo establecido para la primera evaluación parcial.',
-  },
-  {
-    id: 'CAL-EVT-005',
-    title: 'Fecha límite de pago de inscripción',
-    date: toDateKey(addDays(today, 5)),
-    start: '17:00',
-    end: '20:00',
-    category: 'tramite',
-    signal: 'registration-payment',
-    location: 'Caja universitaria',
-    description: 'Fecha límite para cubrir el pago de inscripción.',
-  },
-  {
-    id: 'CAL-EVT-006',
-    title: 'Asueto',
-    date: toDateKey(addDays(today, 10)),
-    start: '00:00',
-    end: '23:59',
-    category: 'receso',
-    signal: 'holiday',
-    location: 'Campus',
-    description: 'Suspensión de actividades académicas.',
-  },
-]
 
 export default function Calendar() {
   const initialToday = useMemo(() => {
@@ -213,7 +83,8 @@ export default function Calendar() {
 
   const title = useMemo(() => {
     if (view === 'mes') {
-      return new Intl.DateTimeFormat('es-MX', { month: 'long', year: 'numeric' }).format(activeDate)
+      const month = new Intl.DateTimeFormat('es-MX', { month: 'long', year: 'numeric' }).format(activeDate)
+      return month.charAt(0).toUpperCase() + month.slice(1)
     }
     if (view === 'semana') {
       const first = startOfWeek(activeDate)
@@ -276,11 +147,12 @@ export default function Calendar() {
   }
 
   const renderEventButton = (event: UniversityEvent, compact = false) => {
-    const category = CATEGORY_META[event.category]
-    const signal = SIGNAL_META[event.signal ?? 'course-adjustment']
+    const signalName = event.signal ?? 'course-adjustment'
+    const signal = SIGNAL_META[signalName]
     return (
       <button
-        className={`calendar-event calendar-event--${event.category} calendar-event--${event.signal ?? 'course-adjustment'}${compact ? ' calendar-event--compact' : ''}`}
+        className={`calendar-event${compact ? ' calendar-event--compact' : ''}`}
+        data-signal={signalName}
         key={event.id}
         type="button"
         onClick={() => setSelectedEvent(event)}
@@ -308,13 +180,13 @@ export default function Calendar() {
 
           <div className="calendar-period-nav" aria-label="Navegar por periodos">
             <button type="button" className="icon-button" onClick={() => movePeriod(-1)} aria-label="Periodo anterior">
-              ‹
+              <Icon name="chevron-left" />
             </button>
-            <button type="button" className="button button--quiet" onClick={goToToday}>
+            <button type="button" className="button button--secondary" onClick={goToToday}>
               Hoy
             </button>
             <button type="button" className="icon-button" onClick={() => movePeriod(1)} aria-label="Periodo siguiente">
-              ›
+              <Icon name="chevron-right" />
             </button>
           </div>
         </div>
@@ -381,7 +253,7 @@ export default function Calendar() {
 
       <div className="calendar-legend" aria-label="Categorías del calendario">
         {[...new Set(events.map((event) => event.signal).filter((signal): signal is CalendarSignal => Boolean(signal)))].map((signal) => (
-          <span className={`calendar-legend__item calendar-legend__item--${signal}`} key={signal}>
+          <span className="calendar-legend__item" data-signal={signal} key={signal}>
             <SignalIcon name={SIGNAL_META[signal].icon} />
             {SIGNAL_META[signal].label}
           </span>
@@ -453,7 +325,7 @@ export default function Calendar() {
                 .slice()
                 .sort((a, b) => a.start.localeCompare(b.start))
                 .map((event) => (
-                  <article className={`calendar-agenda-item calendar-agenda-item--${event.signal ?? 'course-adjustment'}`} key={event.id}>
+                  <article className="calendar-agenda-item" data-signal={event.signal ?? 'course-adjustment'} key={event.id}>
                     <div className="calendar-agenda-item__time">
                       <strong>{event.start}</strong>
                       <span>{event.end}</span>
@@ -492,7 +364,7 @@ export default function Calendar() {
       {selectedEvent && (
         <div className="modal-backdrop" role="presentation" onMouseDown={() => setSelectedEvent(null)}>
           <div
-            className="modal calendar-event-modal"
+            className="modal-card calendar-event-modal"
             role="dialog"
             aria-modal="true"
             aria-labelledby="calendar-event-title"
@@ -500,14 +372,14 @@ export default function Calendar() {
           >
             <button
               type="button"
-              className="modal-close"
+              className="icon-button modal-close"
               aria-label="Cerrar detalles del evento"
               ref={closeEventButtonRef}
               onClick={() => setSelectedEvent(null)}
             >
-              ×
+              <Icon name="close" />
             </button>
-            <span className={`event-category-badge event-category-badge--${selectedEvent.signal ?? 'course-adjustment'}`}>
+            <span className="event-category-badge" data-signal={selectedEvent.signal ?? 'course-adjustment'}>
               <SignalIcon name={SIGNAL_META[selectedEvent.signal ?? 'course-adjustment'].icon} />
               {SIGNAL_META[selectedEvent.signal ?? 'course-adjustment'].label}
             </span>

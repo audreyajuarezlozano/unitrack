@@ -1,0 +1,85 @@
+/*
+  UniTrack · Variables de diseño (la única fuente de colores, radios y sombras).
+  Para cambiar el aspecto de todo el sitio, edita solo este archivo.
+
+  Reglas del sistema:
+  - Naranja = acción o énfasis.
+  - Fondos naranja con texto: --orange-strong con texto BLANCO.
+  - Texto naranja sobre blanco: --orange-ink.
+  - Hoy ambos son el naranja original de la marca (3.1:1 con blanco). Si se necesita más
+    contraste en texto pequeño, basta con oscurecer estas dos variables.
+  - Hover: lo relleno de naranja se invierte (fondo blanco, borde naranja);
+    todo lo demás se tiñe de --orange-soft con borde naranja.
+  - Esquinas: --radius-sm para controles (botones, campos), --radius-lg para tarjetas y paneles.
+*/
+:root {
+  font-family: Roboto, Arial, Helvetica, sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+
+  /* Neutros */
+  --ink: #000000;
+  --paper: #ffffff;
+  --muted: #666666;            /* texto secundario, 5.7:1 sobre blanco */
+  --line: #d9d9d9;             /* divisores suaves */
+  --control-border: #767676;   /* bordes de campos, 4.5:1 sobre blanco */
+  --surface-soft: #f5f5f5;
+
+  /* Marca */
+  --orange: #ff5900;           /* naranja original de la marca */
+  --orange-strong: var(--orange); /* fondos naranja con texto blanco */
+  --orange-ink: var(--orange);    /* texto naranja sobre blanco */
+  --orange-soft: #fff0e8;      /* fondo de hover y avisos */
+
+  /* Bloques del plan de estudios */
+  --block-profesional: var(--idiomas);
+  --block-interdisciplinario: var(--minor);
+  --block-anahuac: var(--orange);
+
+  /* Categorías de materias y de datos */
+  --talleres: #5bb899;
+  --electivas: #6689c5;
+  --humanidades: #996abf;
+  --idiomas: #48a2b9;
+  --deportes: #a9bb53;
+  --servicio: #c58949;
+  --minor: #cd547b;
+  --positive: #17694f;         /* texto verde sobre blanco */
+  --danger: #b3261e;           /* mensajes de error, 6.5:1 sobre blanco */
+  --danger-soft: #fdeceb;
+
+  /* Señalética del calendario: color de marca y versión oscura para íconos sobre blanco */
+  --signal-course-adjustment: #4cbff5;   --signal-course-adjustment-ink: #1b82b8;
+  --signal-semester-start: #7fc560;      --signal-semester-start-ink: #3f8a2b;
+  --signal-first-evaluation: #9bcae4;    --signal-first-evaluation-ink: #3f84ad;
+  --signal-registration-payment: #5aab57; --signal-registration-payment-ink: #3a8738;
+  --signal-tuition-payment: #f6d552;     --signal-tuition-payment-ink: #9a7a00;
+  --signal-holiday: #c43553;             --signal-holiday-ink: #c43553;
+  --signal-service-social: #a73572;      --signal-service-social-ink: #a73572;
+  --signal-second-evaluation: #58a653;   --signal-second-evaluation-ink: #357f33;
+
+  /* Escala de texto (de menor a mayor) */
+  --text-2xs: .62rem;
+  --text-xs: .68rem;
+  --text-sm: .76rem;
+  --text-md: .86rem;
+
+  /* Forma */
+  --radius-sm: 8px;
+  --radius-lg: 14px;
+  --radius-pill: 999px;
+  --border: 2px solid var(--ink);
+  --shadow-hard: 5px 5px 0 var(--ink);
+  --shadow-pop: 0 18px 50px rgba(0, 0, 0, .2);
+  --focus-ring: 3px solid var(--orange);
+  --transition: .15s ease;
+
+  /* Estructura */
+  --sidebar-w: 244px;
+  --sidebar-w-collapsed: 76px;
+  --topbar-h: 76px;
+}
+
+@media (max-width: 1080px) {
+  :root { --sidebar-w: 210px; }
+}

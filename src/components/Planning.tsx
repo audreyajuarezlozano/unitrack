@@ -1,5 +1,8 @@
-import { useMemo, useState } from 'react'
-import type { Course, CourseStatus } from '../types'
+import { useEffect, useState } from 'react'
+import type { DragEvent } from 'react'
+import { BLOCK_LABELS, canPlaceIn, canSetStatus, displayName, dependentsOf, ELECTIVE_CATALOG, formatCredits, MAX_SEMESTER, prerequisitesOf, STATUS_LABELS, unmetPrerequisites } from '../plan'
+import type { Block, Course, CourseStatus, ElectiveKind } from '../types'
+import Icon from './Icon'
 
 export interface PlanningProps {
   courses: Course[]
@@ -13,53 +16,82 @@ export interface PlanningProps {
   reverting: boolean
 }
 
-type PlanView = 'completa' | 'seleccionadas'
+type Filter = 'todas' | Block
+type View = 'detalle' | 'completa'
 
-const STATUS_LABELS: Record<CourseStatus, string> = {
-  pendiente: 'Pendiente',
-  'en-curso': 'En curso',
-  cursada: 'Cursada',
+const FILTERS: { id: Filter; label: string }[] = [
+  { id: 'todas', label: 'Todas' },
+  { id: 'profesional', label: BLOCK_LABELS.profesional },
+  { id: 'interdisciplinario', label: BLOCK_LABELS.interdisciplinario },
+  { id: 'anahuac', label: BLOCK_LABELS.anahuac },
+]
+
+const ELECTIVE_TAGS: Record<ElectiveKind, string> = {
+  minor: 'Minor',
+  taller: 'Taller',
+  interdisciplinaria: 'Electiva interdisciplinaria',
+  anahuac: 'Electiva Anáhuac',
 }
 
-const COURSE_TONES = ['talleres', 'electivas', 'humanidades', 'idiomas', 'deportes', 'servicio', 'minor'] as const
+const STATUSES: CourseStatus[] = ['pendiente', 'en-curso', 'cursada']
+const SEMESTERS = Array.from({ length: MAX_SEMESTER }, (_, index) => index + 1)
 
-export function Planning({
-  courses,
-  onCoursesChange,
-  onViewProgress,
-  onSave,
-  onRevert,
-  isDirty,
-  hasSaved,
-  saving,
-  reverting,
-}: PlanningProps) {
-  const [view, setView] = useState<PlanView>('completa')
+export function Planning({ courses, onCoursesChange, onViewProgress, onSave, onRevert, isDirty, hasSaved, saving, reverting }: PlanningProps) {
+  const [view, setView] = useState<View>('detalle')
+  const [hoverId, setHoverId] = useState<string | null>(null)
+  const [filter, setFilter] = useState<Filter>('todas')
+  const [hideDone, setHideDone] = useState(false)
+  const [notice, setNotice] = useState('')
+  const [draggingId, setDraggingId] = useState<string | null>(null)
+  const [dropSemester, setDropSemester] = useState<number | null>(null)
 
-  const selected = useMemo(() => courses.filter((course) => course.selected), [courses])
-  const selectedCredits = useMemo(() => selected.reduce((sum, course) => sum + course.credits, 0), [selected])
-  const optionGroups = useMemo(() => {
-    const groups = new Map<string, Course[]>()
-    courses.forEach((course) => {
-      if (!course.optionGroup) return
-      groups.set(course.optionGroup, [...(groups.get(course.optionGroup) ?? []), course])
-    })
-    return groups
-  }, [courses])
+  useEffect(() => {
+    if (!notice) return
+    const timer = window.setTimeout(() => setNotice(''), 5000)
+    return () => window.clearTimeout(timer)
+  }, [notice])
 
-  const updateCourse = (id: string, patch: Partial<Course>) => {
-    onCoursesChange(courses.map((course) => (course.id === id ? { ...course, ...patch } : course)))
+  const update = (id: string, patch: Partial<Course>) => onCoursesChange(courses.map((course) => (course.id === id ? { ...course, ...patch } : course)))
+
+  const moveTo = (course: Course, semester: number) => {
+    if (semester === course.plannedSemester) return
+    const verdict = canPlaceIn(course, semester, courses)
+    if (!verdict.ok) {
+      setNotice(`${displayName(course)}: ${verdict.reason}`)
+      return
+    }
+    setNotice('')
+    update(course.id, { plannedSemester: semester })
   }
 
-  const chooseOption = (group: string, id: string) => {
-    onCoursesChange(courses.map((course) => {
-      if (course.optionGroup !== group) return course
-      return { ...course, selected: id !== '' && course.id === id }
-    }))
+  const changeStatus = (course: Course, status: CourseStatus) => {
+    if (status === course.status) return
+    const verdict = canSetStatus(course, status, courses)
+    if (!verdict.ok) {
+      setNotice(`${displayName(course)}: ${verdict.reason}`)
+      return
+    }
+    setNotice('')
+    update(course.id, { status })
   }
 
-  const semesters = Array.from({ length: 8 }, (_, index) => index + 1)
-  const visibleCourses = courses.filter((course) => !course.optionGroup && (view === 'completa' || course.selected))
+  const isVisible = (course: Course) => (filter === 'todas' || course.block === filter) && !(hideDone && course.status === 'cursada')
+
+  const onDragStart = (event: DragEvent, course: Course) => {
+    event.dataTransfer.setData('text/plain', course.id)
+    event.dataTransfer.effectAllowed = 'move'
+    setDraggingId(course.id)
+  }
+  const endDrag = () => {
+    setDraggingId(null)
+    setDropSemester(null)
+  }
+  const onDrop = (event: DragEvent, semester: number) => {
+    event.preventDefault()
+    const course = courses.find((item) => item.id === (event.dataTransfer.getData('text/plain') || draggingId))
+    endDrag()
+    if (course) moveTo(course, semester)
+  }
 
   if (courses.length === 0) {
     return (
@@ -77,104 +109,131 @@ export function Planning({
         <div>
           <p className="eyebrow">Planeación académica</p>
           <h1 id="planning-title">Diseña tu siguiente etapa</h1>
-          <p className="page-intro">Organiza tus materias por semestre y guarda tu plan académico.</p>
         </div>
         <div className="heading-actions">
           <button className="button button--secondary" type="button" onClick={onViewProgress}>Ver progreso</button>
         </div>
       </header>
 
-      <div className="planning-toolbar" aria-label="Resumen y visualización de la planeación">
-        <div className="planning-stats" aria-live="polite">
-          <div><strong>{selected.length}</strong><span>materias elegidas</span></div>
-          <div><strong>{selectedCredits}</strong><span>créditos planeados</span></div>
-        </div>
-        <fieldset className="segmented-control" data-tutorial="planning-view-toggle">
-          <legend className="sr-only">Visualizar planeación</legend>
-          <button className={view === 'completa' ? 'is-active' : ''} type="button" aria-pressed={view === 'completa'} onClick={() => setView('completa')}>Plan completo</button>
-          <button className={view === 'seleccionadas' ? 'is-active' : ''} type="button" aria-pressed={view === 'seleccionadas'} onClick={() => setView('seleccionadas')}>Solo elegidas</button>
+      <div className="planning-toolbar" data-tutorial="planning-view-toggle">
+        <fieldset className="segmented-control">
+          <legend className="sr-only">Nivel de detalle</legend>
+          <button className={view === 'detalle' ? 'is-active' : ''} type="button" aria-pressed={view === 'detalle'} onClick={() => setView('detalle')}>Detalle</button>
+          <button className={view === 'completa' ? 'is-active' : ''} type="button" aria-pressed={view === 'completa'} onClick={() => setView('completa')}>Vista completa</button>
         </fieldset>
+        <fieldset className="segmented-control">
+          <legend className="sr-only">Mostrar materias de</legend>
+          {FILTERS.map((item) => (
+            <button key={item.id} className={filter === item.id ? 'is-active' : ''} type="button" aria-pressed={filter === item.id} onClick={() => setFilter(item.id)}>{item.label}</button>
+          ))}
+        </fieldset>
+        <label className="check-row"><input type="checkbox" checked={hideDone} onChange={(event) => setHideDone(event.target.checked)} /><span>Ocultar cursadas</span></label>
       </div>
 
-      {view === 'seleccionadas' && selected.length === 0 && (
-        <div className="inline-empty" role="status">Aún no has elegido materias para tu planeación.</div>
+      {notice && (
+        <div className="alert alert--error planning-notice" role="alert">
+          <Icon name="alert" size={20} /><span>{notice}</span>
+        </div>
       )}
 
-      <div className="semester-board" data-tutorial="course-planner">
-        {semesters.map((semester) => {
-          const semesterCourses = visibleCourses.filter((course) => course.plannedSemester === semester)
-          const groupEntries = [...optionGroups.entries()].filter(([, options]) => {
-            const chosen = options.find((course) => course.selected)
-            const targetSemester = chosen?.plannedSemester ?? options[0]?.plannedSemester
-            return targetSemester === semester && (view === 'completa' || Boolean(chosen))
-          })
-          if (view === 'seleccionadas' && semesterCourses.length === 0 && groupEntries.length === 0) return null
-
+      <div className={`semester-board${view === 'completa' ? ' semester-board--overview' : ''}`} data-tutorial="course-planner">
+        {SEMESTERS.map((semester) => {
+          const inSemester = courses.filter((course) => course.plannedSemester === semester)
+          const shown = inSemester.filter(isVisible)
+          const credits = inSemester.reduce((sum, course) => sum + course.credits, 0)
           return (
-            <section className="semester-column" key={semester} aria-labelledby={`semester-${semester}`}>
+            <section
+              className={`semester-column${dropSemester === semester ? ' is-drop-target' : ''}`}
+              key={semester}
+              aria-labelledby={`semester-${semester}`}
+              onDragOver={(event) => { if (draggingId) { event.preventDefault(); setDropSemester(semester) } }}
+              onDragLeave={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node)) setDropSemester(null) }}
+              onDrop={(event) => onDrop(event, semester)}
+            >
               <header className="semester-column__header">
                 <h2 id={`semester-${semester}`}>Semestre {semester}</h2>
-                <span>{semesterCourses.length + groupEntries.length} materias</span>
+                <span>{formatCredits(credits)} cr.</span>
               </header>
               <div className="course-list">
-                {semesterCourses.map((course) => (
-                  <article className={`course-card course-card--${course.status} course-card--${COURSE_TONES[(course.semester - 1) % COURSE_TONES.length]}${course.selected ? ' is-selected' : ''}`} key={course.id}>
-                    <label className="course-card__select">
-                      <input type="checkbox" checked={course.selected} onChange={(event) => updateCourse(course.id, { selected: event.target.checked })} />
-                      <span>{course.selected ? 'Elegida' : 'Agregar'}</span>
-                    </label>
-                    <h3>{course.name}</h3>
-                    <p>{course.credits} créditos</p>
-                    <label className="field field--compact">
-                      <span>Estado</span>
-                      <select value={course.status} onChange={(event) => updateCourse(course.id, { status: event.target.value as CourseStatus })}>
-                        {Object.entries(STATUS_LABELS).map(([value, label]) => <option value={value} key={value}>{label}</option>)}
-                      </select>
-                    </label>
-                    <label className="field field--compact">
-                      <span>Semestre planeado</span>
-                      <select value={course.plannedSemester} onChange={(event) => updateCourse(course.id, { plannedSemester: Number(event.target.value) })}>
-                        {semesters.map((value) => <option value={value} key={value}>Semestre {value}</option>)}
-                      </select>
-                    </label>
-                  </article>
-                ))}
-
-                {groupEntries.map(([group, options]) => {
-                  const chosen = options.find((course) => course.selected)
+                {shown.map((course) => {
+                  const requirements = prerequisitesOf(course, courses)
+                  const unmet = unmetPrerequisites(course, courses)
+                  const previous = canPlaceIn(course, semester - 1, courses)
+                  const next = canPlaceIn(course, semester + 1, courses)
+                  if (view === 'completa') {
+                    const related = hoverId && (hoverId === course.id || prerequisitesOf(course, courses).some((item) => item.id === hoverId) || dependentsOf(course, courses).some((item) => item.id === hoverId))
+                    return (
+                      <article
+                        className={`mini-card mini-card--${course.block} mini-card--${course.status}${related ? ' is-related' : ''}${hoverId && !related ? ' is-dim' : ''}${draggingId === course.id ? ' is-dragging' : ''}`}
+                        key={course.id}
+                        draggable
+                        title={`${displayName(course)} · ${formatCredits(course.credits)} cr. · ${STATUS_LABELS[course.status]}${requirements.length ? ` · Requiere: ${requirements.map(displayName).join(', ')}` : ''}`}
+                        onMouseEnter={() => setHoverId(course.id)}
+                        onMouseLeave={() => setHoverId(null)}
+                        onDragStart={(event) => onDragStart(event, course)}
+                        onDragEnd={endDrag}
+                      >
+                        <span className="mini-card__name">{displayName(course)}</span>
+                        <span className="mini-card__credits">{formatCredits(course.credits)}</span>
+                      </article>
+                    )
+                  }
                   return (
-                    <article className={`course-card course-card--option${chosen ? ' is-selected' : ''}`} key={group}>
-                      <span className="course-card__kind">Taller electivo</span>
-                      <h3>{chosen?.name ?? 'Elige una opción'}</h3>
-                      <p>{options[0]?.credits ?? 0} créditos · se contabiliza una sola vez</p>
-                      <label className="field field--compact">
-                        <span>Opción disponible</span>
-                        <select value={chosen?.id ?? ''} onChange={(event) => chooseOption(group, event.target.value)}>
-                          <option value="">Sin elegir</option>
-                          {options.map((option) => <option value={option.id} key={option.id}>{option.name}</option>)}
-                        </select>
-                      </label>
-                      {chosen && (
-                        <>
-                          <label className="field field--compact">
-                            <span>Estado</span>
-                            <select value={chosen.status} onChange={(event) => updateCourse(chosen.id, { status: event.target.value as CourseStatus })}>
-                              {Object.entries(STATUS_LABELS).map(([value, label]) => <option value={value} key={value}>{label}</option>)}
-                            </select>
-                          </label>
-                          <label className="field field--compact">
-                            <span>Semestre planeado</span>
-                            <select value={chosen.plannedSemester} onChange={(event) => updateCourse(chosen.id, { plannedSemester: Number(event.target.value) })}>
-                              {semesters.map((value) => <option value={value} key={value}>Semestre {value}</option>)}
-                            </select>
-                          </label>
-                        </>
+                    <article
+                      className={`course-card course-card--${course.block}${course.elective ? ' course-card--elective' : ''}${course.status === 'cursada' ? ' is-done' : ''}${draggingId === course.id ? ' is-dragging' : ''}`}
+                      key={course.id}
+                      draggable
+                      onDragStart={(event) => onDragStart(event, course)}
+                      onDragEnd={endDrag}
+                    >
+                      <header className="course-card__top">
+                        <span className="course-tag">{course.elective ? ELECTIVE_TAGS[course.elective] : BLOCK_LABELS[course.block]}</span>
+                        <span className="course-card__credits">{formatCredits(course.credits)}</span>
+                      </header>
+
+                      {course.elective ? (
+                        <ElectivePicker course={course} onChange={(choice) => update(course.id, { choice })} />
+                      ) : (
+                        <h3>{course.name}</h3>
                       )}
+                      {course.leRoute && <span className="course-card__route">Ruta Liderazgo-Emprendimiento</span>}
+
+                      {requirements.length > 0 && (
+                        <p className={`course-card__requires${unmet.length ? ' is-unmet' : ''}`}>
+                          <Icon name={unmet.length ? 'alert' : 'check'} size={14} />
+                          <span>Requiere: {requirements.map(displayName).join(', ')}</span>
+                        </p>
+                      )}
+
+                      <div className="status-switch" role="group" aria-label={`Estado de ${displayName(course)}`}>
+                        {STATUSES.map((status) => {
+                          const verdict = canSetStatus(course, status, courses)
+                          const active = course.status === status
+                          return (
+                            <button
+                              key={status}
+                              type="button"
+                              className={`status-switch__option status-switch__option--${status}${active ? ' is-active' : ''}`}
+                              aria-pressed={active}
+                              aria-disabled={!active && !verdict.ok}
+                              title={!active && !verdict.ok ? verdict.reason : undefined}
+                              onClick={() => changeStatus(course, status)}
+                            >
+                              {STATUS_LABELS[status]}
+                            </button>
+                          )
+                        })}
+                      </div>
+
+                      <div className="course-card__move">
+                        <button type="button" className="icon-button" aria-label={`Mover a semestre ${semester - 1}`} aria-disabled={!previous.ok} title={previous.ok ? `Semestre ${semester - 1}` : previous.reason} onClick={() => moveTo(course, semester - 1)}><Icon name="chevron-left" size={16} /></button>
+                        <span>Mover</span>
+                        <button type="button" className="icon-button" aria-label={`Mover a semestre ${semester + 1}`} aria-disabled={!next.ok} title={next.ok ? `Semestre ${semester + 1}` : next.reason} onClick={() => moveTo(course, semester + 1)}><Icon name="chevron-right" size={16} /></button>
+                      </div>
                     </article>
                   )
                 })}
-
-                {semesterCourses.length === 0 && groupEntries.length === 0 && <p className="semester-column__empty">Sin materias planeadas</p>}
+                {shown.length === 0 && <p className="semester-column__empty">Sin materias</p>}
               </div>
             </section>
           )
@@ -182,7 +241,7 @@ export function Planning({
       </div>
 
       <div className="planning-actions" data-tutorial="planning-actions">
-        <button className="button button--ghost" type="button" disabled={!hasSaved || !isDirty || saving || reverting} onClick={onRevert}>
+        <button className="button button--secondary" type="button" disabled={!hasSaved || !isDirty || saving || reverting} onClick={onRevert}>
           {reverting ? <><span className="spinner" aria-hidden="true" /> Restaurando…</> : 'Revertir'}
         </button>
         <button className="button button--primary" type="button" disabled={!isDirty || saving || reverting} onClick={onSave}>
@@ -190,6 +249,23 @@ export function Planning({
         </button>
       </div>
     </section>
+  )
+}
+
+function ElectivePicker({ course, onChange }: { course: Course; onChange: (choice: string) => void }) {
+  const kind = course.elective as ElectiveKind
+  const options = ELECTIVE_CATALOG[kind]
+  const label = `Materia elegida para ${ELECTIVE_TAGS[kind]}`
+  if (options.length === 0) {
+    return <input className="course-card__choice" value={course.choice ?? ''} placeholder="Escribe la materia" aria-label={label} onChange={(event) => onChange(event.target.value)} />
+  }
+  const current = course.choice ?? ''
+  return (
+    <select className="course-card__choice" value={current} aria-label={label} onChange={(event) => onChange(event.target.value)}>
+      <option value="">Elegir materia…</option>
+      {current && !options.includes(current) && <option value={current}>{current}</option>}
+      {options.map((name) => <option value={name} key={name}>{name}</option>)}
+    </select>
   )
 }
 
