@@ -84,7 +84,7 @@ export default function Finance({ userId, career, scholarship, scholarshipPercen
     const netTuition = tuition - discount
     const enrollmentDiscount = enrollment.value * share
     const fees = enrollment.value - enrollmentDiscount + services.value
-    return { tuition, discount, netTuition, noBeca, enrollmentDiscount, fees, monthly: netTuition / Math.max(1, payments), total: netTuition + fees + insurance }
+    return { tuition, discount, netTuition, noBeca, enrollmentDiscount, enrollmentNet: enrollment.value - enrollmentDiscount, fees, monthly: netTuition / Math.max(1, payments), total: netTuition + fees + insurance }
   }, [credits, workshopCredits, price.value, payments, discountPercent, enrollment.value, services.value, insurance])
 
   /** Lo que falta por pagar hasta terminar: cada periodo con materias por cursar, con su precio y su beca. */
@@ -97,12 +97,13 @@ export default function Finance({ userId, career, scholarship, scholarshipPercen
         const workshops = courses.filter((course) => course.plannedSemester === period && course.status !== 'cursada' && courseKind(course) === 'taller').reduce((sum, course) => sum + course.credits, 0)
         const share = Math.min(100, Math.max(0, becaFor(period))) / 100
         const tuition = (pending - workshops) * rowPrice.value * (1 - share) + workshops * rowPrice.value
-        const fees = resolve('enrollment', period, data, semester, list).value * (1 - share) + resolve('services', period, data, semester, list).value
+        const reenrollment = resolve('enrollment', period, data, semester, list).value * (1 - share)
+        const services = resolve('services', period, data, semester, list).value
         const extra = data.insurance && !isSummer(period) ? insuranceFor(period, data, semester) : 0
-        return { period, pending, price: rowPrice, tuition, fees: pending > 0 ? fees : 0, extra: pending > 0 ? extra : 0 }
+        return { period, pending, price: rowPrice, tuition, reenrollment: pending > 0 ? reenrollment : 0, services: pending > 0 ? services : 0, extra: pending > 0 ? extra : 0 }
       })
       .filter((row) => row.pending > 0)
-    return { rows, total: rows.reduce((sum, row) => sum + row.tuition + row.fees + row.extra, 0) }
+    return { rows, total: rows.reduce((sum, row) => sum + row.tuition + row.reenrollment + row.services + row.extra, 0) }
   }, [projectedPeriods, courses, data, semester, list, scholarshipBySemester, scholarshipPercent])
 
   const history = useMemo(() => historyRows(projectedPeriods, data, semester, list), [projectedPeriods, data, semester, list])
@@ -147,7 +148,7 @@ export default function Finance({ userId, career, scholarship, scholarshipPercen
           <label className="field"><span>{summer ? 'Forma de pago' : 'Número de mensualidades'}</span>{summer ? <input value="Pago único (verano)" disabled readOnly /> : <input type="number" min="1" max="12" value={installments} onChange={(e) => setInstallments(Number(e.target.value))} />}</label>
 
           <div className="finance-pair">
-            <label className="field"><span>Inscripción <b className={`price-chip${enrollment.confirmed ? ' is-confirmed' : ''}`}>{enrollment.confirmed ? 'Confirmado' : 'Estimado'}</b></span><input type="number" min="0" value={enrollment.value} onChange={(e) => confirm(projected, { enrollment: whole(e.target.value) })} /></label>
+            <label className="field"><span>Reinscripción <b className={`price-chip${enrollment.confirmed ? ' is-confirmed' : ''}`}>{enrollment.confirmed ? 'Confirmado' : 'Estimado'}</b></span><input type="number" min="0" value={enrollment.value} onChange={(e) => confirm(projected, { enrollment: whole(e.target.value) })} /></label>
             <label className="field"><span>Trámites <b className={`price-chip${services.confirmed ? ' is-confirmed' : ''}`}>{services.confirmed ? 'Confirmado' : 'Estimado'}</b></span><input type="number" min="0" value={services.value} onChange={(e) => confirm(projected, { services: whole(e.target.value) })} /></label>
           </div>
 
@@ -167,8 +168,9 @@ export default function Finance({ userId, career, scholarship, scholarshipPercen
             <div><span>Carga académica</span><strong>{credits} créditos × {money.format(price.value)}{totals.noBeca > 0 && ` · ${formatCredits(totals.noBeca)} cr. de talleres sin beca`}</strong><b>{money.format(totals.tuition)}</b></div>
             <div className="discount"><span>Descuento por beca ({discountPercent}%)</span><b>− {money.format(totals.discount)}</b></div>
             <div className="total"><span>Colegiatura con beca</span><b>{money.format(totals.netTuition)}</b></div>
-            <div><span>Inscripción y trámites (aparte)</span><b>{money.format(totals.fees + totals.enrollmentDiscount)}</b></div>
-            {totals.enrollmentDiscount > 0 && <div className="discount"><span>Descuento en inscripción ({discountPercent}%)</span><b>− {money.format(totals.enrollmentDiscount)}</b></div>}
+            <div><span>Reinscripción</span><b>{money.format(enrollment.value)}</b></div>
+            {totals.enrollmentDiscount > 0 && <div className="discount"><span>Descuento en reinscripción ({discountPercent}%)</span><b>− {money.format(totals.enrollmentDiscount)}</b></div>}
+            <div><span>Trámites y servicios</span><b>{money.format(services.value)}</b></div>
             {insurance > 0 && <div><span>Seguro de gastos médicos</span><b>{money.format(insurance)}</b></div>}
             <div className="total"><span>Total del periodo</span><b>{money.format(totals.total)}</b></div>
           </div>
@@ -181,7 +183,7 @@ export default function Finance({ userId, career, scholarship, scholarshipPercen
         {projection.rows.length ? (
           <div className="finance-table-wrap">
             <table className="finance-table">
-              <thead><tr><th>Periodo</th><th>Créditos por cursar</th><th>Precio por crédito</th><th>Colegiatura con beca</th><th>Inscripción y trámites</th>{data.insurance && <th>Seguro</th>}<th>Total</th></tr></thead>
+              <thead><tr><th>Periodo</th><th>Créditos por cursar</th><th>Precio por crédito</th><th>Colegiatura con beca</th><th>Reinscripción con beca</th><th>Trámites y servicios</th>{data.insurance && <th>Seguro</th>}<th>Total</th></tr></thead>
               <tbody>
                 {projection.rows.map((row) => (
                   <tr key={row.period}>
@@ -189,13 +191,14 @@ export default function Finance({ userId, career, scholarship, scholarshipPercen
                     <td>{formatCredits(row.pending)}</td>
                     <td>{money.format(row.price.value)} {!row.price.confirmed && <b className="price-chip">Estimado</b>}</td>
                     <td>{money.format(row.tuition)}</td>
-                    <td>{money.format(row.fees)}</td>
+                    <td>{money.format(row.reenrollment)}</td>
+                    <td>{money.format(row.services)}</td>
                     {data.insurance && <td>{money.format(row.extra)}</td>}
-                    <td><strong>{money.format(row.tuition + row.fees + row.extra)}</strong></td>
+                    <td><strong>{money.format(row.tuition + row.reenrollment + row.services + row.extra)}</strong></td>
                   </tr>
                 ))}
               </tbody>
-              <tfoot><tr><th colSpan={data.insurance ? 6 : 5}>Total estimado hasta terminar</th><td><strong>{money.format(projection.total)}</strong></td></tr></tfoot>
+              <tfoot><tr><th colSpan={data.insurance ? 7 : 6}>Total estimado hasta terminar</th><td><strong>{money.format(projection.total)}</strong></td></tr></tfoot>
             </table>
           </div>
         ) : <p className="field-hint">No hay materias por cursar en la planeación.</p>}
@@ -203,7 +206,7 @@ export default function Finance({ userId, career, scholarship, scholarshipPercen
         {showHistory && (
           <div className="finance-table-wrap">
             <table className="finance-table">
-              <thead><tr><th>Semestre</th><th>Origen</th><th>Precio por crédito</th><th>Aumento por semestre</th><th>Inscripción</th><th>Trámites y servicios</th><th>Seguro</th></tr></thead>
+              <thead><tr><th>Semestre</th><th>Origen</th><th>Precio por crédito</th><th>Aumento por semestre</th><th>Reinscripción</th><th>Trámites y servicios</th><th>Seguro</th></tr></thead>
               <tbody>
                 {history.map((row) => (
                   <tr key={row.key} className={row.code === LATEST_TABLE.code ? 'is-base' : ''}>
