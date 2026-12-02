@@ -72,7 +72,9 @@ Todas las variables viven en [`src/styles/tokens.css`](src/styles/tokens.css). *
 - **pnpm** (dependencias).
 - **CSS plano** dividido por pantalla, sin librerías de estilos.
 - **GitHub Pages + GitHub Actions** para publicar (`.github/workflows/deploy.yml`).
-- **Claude Code** (Claude, de Anthropic) para escribir y revisar el código, con las decisiones de diseño y contenido del equipo. Las capturas, tablas de precios y calendario salieron de documentos oficiales de la universidad.
+- **Codex** (OpenAI) para crear la primera versión del sitio.
+- **Claude Code** (Claude, de Anthropic) para continuar el desarrollo, reorganizar los estilos y revisar el código.
+- Las decisiones de diseño y contenido son del equipo. Las capturas, tablas de precios y calendario salieron de documentos oficiales de la universidad.
 
 ## 5. Mapa de archivos
 
@@ -96,10 +98,10 @@ Todas las variables viven en [`src/styles/tokens.css`](src/styles/tokens.css). *
 | `src/lib/dates.ts` | Utilidades de fechas |
 | `src/data.ts` | Usuario de prueba y opciones de beca |
 | `src/types.ts` | Tipos de datos compartidos |
-| `src/styles/` | Estilos por pantalla. **`tokens.css` define colores, tamaños, espacios y reglas de interfaz** |
+| `src/styles/tokens.css` | **Variables y reglas de interfaz:** colores, tamaños de texto, espacios, esquinas, alturas de controles |
+| `src/styles/app.css` | Todos los estilos de las pantallas, en secciones (base, componentes, estructura, acceso, planeación, progreso, calendario, finanzas) |
 | `public/images/` | Logotipos y `signals/` (señalética del calendario) |
 | `scripts/check-styles.mjs` | Revisa que los estilos usen solo las variables de `tokens.css` |
-| `docs/wireframes/` | Wireframes en SVG |
 
 **Para cambiar el color principal:** edita `--orange` en `src/styles/tokens.css`. Se actualiza todo el sitio. Los logotipos y la señalética son archivos aparte.
 
@@ -152,7 +154,7 @@ pnpm run check:styles # revisa la consistencia de estilos
 **Pendientes y recomendaciones para quien continúe:**
 - **Verificar la seriación** de todas las materias contra el plan oficial (`SERIATION` en `src/plan/courses.ts`). Hoy solo están las cadenas confirmadas.
 - **Catálogo de Minor:** hoy es un campo de texto libre; falta cargar su lista.
-- **Foto del acceso:** falta `public/images/login-campus.jpg` (el fondo del login funciona sin ella).
+- **Foto del acceso:** falta `public/images/login-campus.jpg` (el fondo del login funciona sin ella; el compilador avisa que no la encuentra).
 - **Segundo plan de estudios:** el registro solo ofrece Diseño Multimedia; para agregar otra carrera, crear su lista de materias en `courses.ts`.
 - **Ruta Anáhuac:** definir qué materias excluye la beca además de los talleres.
 - **Idioma:** la interfaz está solo en español; se planea una versión en inglés.

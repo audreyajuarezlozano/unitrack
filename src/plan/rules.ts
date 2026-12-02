@@ -74,13 +74,6 @@ export function unmetPrerequisites(course: Course, courses: Course[]): Course[] 
   return prerequisitesOf(course, courses).filter((requirement) => !isPrerequisiteMet(requirement, course))
 }
 
-/** Primer y último semestre donde la materia puede ir sin romper la seriación. */
-export function semesterBounds(course: Course, courses: Course[]): { min: number; max: number } {
-  const min = Math.max(1, ...prerequisitesOf(course, courses).filter((item) => item.status !== 'cursada').map((item) => item.plannedSemester + 1))
-  const max = Math.min(MAX_SEMESTER, ...dependentsOf(course, courses).map((item) => item.plannedSemester - 1))
-  return { min, max }
-}
-
 export function canPlaceIn(course: Course, semester: number, courses: Course[]): Verdict {
   if (semester < 1 || semester > MAX_SEMESTER) return { ok: false, reason: 'No hay más semestres en el plan.' }
   const requirements = prerequisitesOf(course, courses).filter((item) => item.status !== 'cursada' && item.plannedSemester >= semester)
@@ -97,26 +90,6 @@ export function canSetStatus(course: Course, status: CourseStatus, courses: Cour
   }
   const missing = prerequisitesOf(course, courses).filter((item) => item.status !== 'cursada')
   return missing.length ? { ok: false, reason: `Primero cursa ${missing.map(displayName).join(' y ')}.` } : { ok: true }
-}
-
-export interface BlockTotals {
-  block: Block
-  total: number
-  done: number
-  current: number
-}
-
-export function totalsByBlock(courses: Course[]): BlockTotals[] {
-  return (Object.keys(BLOCK_LABELS) as Block[]).map((block) => {
-    const items = courses.filter((item) => item.block === block)
-    const sum = (list: Course[]) => list.reduce((total, item) => total + item.credits, 0)
-    return {
-      block,
-      total: sum(items),
-      done: sum(items.filter((item) => item.status === 'cursada')),
-      current: sum(items.filter((item) => item.status === 'en-curso')),
-    }
-  })
 }
 
 export const formatCredits = (value: number) => (Number.isInteger(value) ? String(value) : value.toFixed(1))

@@ -5,7 +5,7 @@ dist/
 vite.config.js
 vite.config.d.ts
 
-# Configuración local y secretos (hoy el proyecto no usa .env; se deja por seguridad)
+# Configuración local y secretos (el proyecto no usa .env; se deja por seguridad)
 .env
 .env.*
 !.env.example
@@ -13,11 +13,3 @@ vite.config.d.ts
 # Archivos del sistema y temporales
 .DS_Store
 *.log
-.sites-runtime/
-backups/
-tools/
-
-# Entregables binarios reproducibles
-UniTrack-App-portable/
-UniTrack-App-portable.zip
-UniTrack-Wireframes-Figma.zip
