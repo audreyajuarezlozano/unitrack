@@ -4,11 +4,12 @@ import Calendar from './components/Calendar'
 import Finance from './components/Finance'
 import Icon from './components/Icon'
 import Planning from './components/Planning'
+import ProfileModal from './components/ProfileModal'
 import Progress from './components/Progress'
 import Tutorial from './components/Tutorial'
 import UniTrackLogo from './components/UniTrackLogo'
 import { buildPlan } from './plan'
-import { clearSession, getSession, getSidebarCollapsed, getTutorialHidden, loadSavedPlan, savePlan, seedDemoUser, setSession, setSidebarCollapsed, setTutorialHidden } from './lib/storage'
+import { clearSession, getSession, getSidebarCollapsed, getTutorialHidden, loadSavedPlan, savePlan, seedDemoUser, setSession, setSidebarCollapsed, setTutorialHidden, updateProfile } from './lib/storage'
 import type { AppView, Course, SessionUser } from './types'
 
 const samePlan = (left: Course[], right: Course[]) => JSON.stringify(left) === JSON.stringify(right)
@@ -23,6 +24,7 @@ function App() {
   const [savedCourses, setSavedCourses] = useState<Course[] | null>(null)
   const [tutorialOpen, setTutorialOpen] = useState(false)
   const [logoutOpen, setLogoutOpen] = useState(false)
+  const [profileOpen, setProfileOpen] = useState(false)
   const [collapsed, setCollapsed] = useState(getSidebarCollapsed)
   const [saving, setSaving] = useState(false)
   const [reverting, setReverting] = useState(false)
@@ -37,7 +39,8 @@ function App() {
     setView('planeacion')
     const timer = window.setTimeout(() => setTutorialOpen(!getTutorialHidden(user.id)), 500)
     return () => window.clearTimeout(timer)
-  }, [user])
+  // Solo se recarga el plan al entrar con otra cuenta; editar el perfil no debe borrar cambios sin guardar.
+  }, [user?.id, user?.career]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (!toast) return
@@ -144,6 +147,7 @@ function App() {
               <div className="user-popover">
                 <strong>{user.name}</strong>
                 <dl><div><dt>Carrera</dt><dd>{user.career}</dd></div><div><dt>Semestre</dt><dd>{user.semester}º</dd></div><div><dt>Beca</dt><dd>{user.scholarshipPercent}%</dd></div></dl>
+                <button className="button button--secondary button--full" type="button" onClick={(event) => { event.currentTarget.closest('details')?.removeAttribute('open'); setProfileOpen(true) }}><Icon name="edit" />Editar perfil</button>
                 <button className="button button--secondary button--full" type="button" onClick={() => setLogoutOpen(true)}><Icon name="logout" />Cerrar sesión</button>
               </div>
             </details>
@@ -156,13 +160,28 @@ function App() {
           )}
           {view === 'progreso' && <Progress courses={courses} onBack={() => setView('planeacion')} />}
           {view === 'calendario' && <Calendar />}
-          {view === 'finanzas' && <Finance scholarship={user.scholarship} scholarshipPercent={user.scholarshipPercent} />}
+          {view === 'finanzas' && <Finance scholarship={user.scholarship} scholarshipPercent={user.scholarshipPercent} semester={user.semester} scholarshipBySemester={user.scholarshipBySemester} />}
         </main>
       </div>
 
       <nav className="mobile-nav" aria-label="Navegación móvil">
         {navItems.map((item) => <button key={item.id} type="button" className={view === item.id ? 'active' : ''} onClick={() => setView(item.id)}><Icon name={item.icon} /><span>{item.label}</span></button>)}
       </nav>
+
+      {profileOpen && (
+        <ProfileModal
+          user={user}
+          onClose={() => setProfileOpen(false)}
+          onSave={(changes) => {
+            const updated = updateProfile(user.id, changes)
+            if (updated) {
+              setUser(updated)
+              setToast({ kind: 'success', text: 'Perfil actualizado' })
+            }
+            setProfileOpen(false)
+          }}
+        />
+      )}
 
       <Tutorial open={tutorialOpen} onClose={closeTutorial} />
 

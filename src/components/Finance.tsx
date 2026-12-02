@@ -4,15 +4,24 @@ import Icon from './Icon'
 interface FinanceProps {
   scholarship: string
   scholarshipPercent: number
+  semester: number
+  scholarshipBySemester?: Record<string, number>
 }
 
 const money = new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN', maximumFractionDigits: 0 })
 
-export default function Finance({ scholarship, scholarshipPercent }: FinanceProps) {
+export default function Finance({ scholarship, scholarshipPercent, semester, scholarshipBySemester }: FinanceProps) {
   const [credits, setCredits] = useState(34)
   const [installments, setInstallments] = useState(5)
   const [discountPercent, setDiscountPercent] = useState(scholarshipPercent)
+  const [projected, setProjected] = useState(semester)
   const pricePerCredit = 2000
+  const projectedSemesters = Array.from({ length: 8 }, (_, index) => index + 1)
+  const chooseSemester = (value: number) => {
+    setProjected(value)
+    const saved = scholarshipBySemester?.[value]
+    if (saved !== undefined) setDiscountPercent(saved)
+  }
 
   const totals = useMemo(() => {
     const tuition = Math.max(0, credits) * Math.max(0, pricePerCredit)
@@ -33,6 +42,7 @@ export default function Finance({ scholarship, scholarshipPercent }: FinanceProp
       <div className="finance-layout">
         <form className="finance-form" onSubmit={(event) => event.preventDefault()}>
           <div className="finance-form__header"><span className="finance-symbol"><Icon name="finance" size={23} /></span><h2>Datos de tu carga</h2></div>
+          <label className="field"><span>Semestre a proyectar</span><select value={projected} onChange={(e) => chooseSemester(Number(e.target.value))}>{projectedSemesters.map((item) => <option key={item} value={item}>{item}º{scholarshipBySemester?.[item] !== undefined ? ` · beca ${scholarshipBySemester[item]}%` : ''}</option>)}</select></label>
           <label className="field"><span>Créditos cargados</span><input type="number" min="0" max="80" value={credits} onChange={(e) => setCredits(Number(e.target.value))} /></label>
           <div className="credit-value"><span>Valor estimado por crédito</span><strong>Diseño Multimedia · {money.format(pricePerCredit)}</strong></div>
           <label className="field"><span>Número de mensualidades</span><input type="number" min="1" max="12" value={installments} onChange={(e) => setInstallments(Number(e.target.value))} /></label>

@@ -17,7 +17,7 @@
 .sidebar-brand .unitrack-logo__mark { width: 50px; }
 .sidebar-brand .unitrack-logo__word { font-size: 1.45rem; }
 
-.main-nav { display: grid; gap: 7px; margin: 0; padding-top: 20px; border-top: 5px solid var(--orange); }
+.main-nav { display: grid; gap: 7px; margin: 0 14px 0 0; padding-top: 20px; border-top: 5px solid var(--orange); }
 .nav-item {
   width: 100%; min-height: 49px; padding: 0 22px 0 19px;
   border: 0; border-left: 3px solid transparent; border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
@@ -49,7 +49,7 @@
 .is-collapsed .sidebar-brand { justify-items: center; padding-inline: 0; }
 .is-collapsed .nav-item span,
 .is-collapsed .sidebar-toggle span { display: none; }
-.is-collapsed .main-nav { margin-inline: 0; }
+.is-collapsed .main-nav { margin-right: 8px; }
 .is-collapsed .nav-item,
 .is-collapsed .sidebar-toggle { justify-content: center; padding: 0; }
 .is-collapsed .semester-mini { grid-template-columns: 1fr; gap: 4px; padding: 10px 4px; justify-items: center; }

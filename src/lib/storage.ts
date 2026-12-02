@@ -79,6 +79,18 @@ export function login(email: string, password: string): SessionUser | null {
   return user && user.password === password ? toSessionUser(user) : null
 }
 
+/** Guarda los cambios del perfil (nombre, semestre, beca) en la lista de usuarios y en la sesión. */
+export function updateProfile(userId: string, changes: Partial<Pick<StoredUser, 'name' | 'semester' | 'scholarship' | 'scholarshipPercent' | 'scholarshipBySemester'>>): SessionUser | null {
+  const users = getUsers()
+  const current = users.find((user) => user.id === userId)
+  if (!current) return null
+  const updated: StoredUser = { ...current, ...changes }
+  writeJson(USERS_KEY, users.map((user) => (user.id === userId ? updated : user)))
+  const session = toSessionUser(updated)
+  writeJson(SESSION_KEY, session)
+  return session
+}
+
 export function getSession(): SessionUser | null {
   return readJson<SessionUser | null>(SESSION_KEY, null)
 }

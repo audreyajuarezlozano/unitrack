@@ -45,7 +45,10 @@ export interface StoredUser {
   career: string
   semester: number
   scholarship: string
+  /** Porcentaje de beca del semestre en curso. */
   scholarshipPercent: number
+  /** Porcentaje de beca por semestre (clave = número de semestre); puede cambiar de uno a otro. */
+  scholarshipBySemester?: Record<string, number>
 }
 
 export type SessionUser = Omit<StoredUser, 'password'>

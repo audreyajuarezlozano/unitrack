@@ -1,5 +1,5 @@
 interface IconProps {
-  name: 'plan' | 'progress' | 'calendar' | 'finance' | 'help' | 'user' | 'logout' | 'close' | 'menu' | 'arrow-left' | 'save' | 'undo' | 'chevron' | 'chevron-left' | 'chevron-right' | 'info' | 'eye' | 'eye-off' | 'sidebar' | 'alert' | 'check'
+  name: 'plan' | 'progress' | 'calendar' | 'finance' | 'help' | 'user' | 'logout' | 'close' | 'menu' | 'arrow-left' | 'save' | 'undo' | 'chevron' | 'chevron-left' | 'chevron-right' | 'info' | 'eye' | 'eye-off' | 'sidebar' | 'alert' | 'check' | 'edit'
   size?: number
 }
 
@@ -24,6 +24,7 @@ const paths: Record<IconProps['name'], React.ReactNode> = {
   alert: <><path d="M12 3.5 2.8 19.5h18.4L12 3.5Z"/><path d="M12 10v4.5M12 17.2h.01"/></>,
   check: <><circle cx="12" cy="12" r="9"/><path d="m8 12.3 2.8 2.8L16.2 9.5"/></>,
   sidebar: <><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15 9l-3 3 3 3"/></>,
+  edit: <><path d="M4 20h4L19 9a2.1 2.1 0 0 0-3-3L5 17v3Z"/><path d="m14 8 3 3"/></>,
   info: <><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/></>,
 }
 
