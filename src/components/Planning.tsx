@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import type { DragEvent } from 'react'
-import { BLOCK_LABELS, canPlaceIn, canSetStatus, displayName, dependentsOf, ELECTIVE_CATALOG, formatCredits, MAX_SEMESTER, prerequisitesOf, STATUS_LABELS, unmetPrerequisites } from '../plan'
+import { BLOCK_LABELS, canPlaceIn, courseKind, englishCount, ENGLISH_REQUIRED, hasEnglishVersion, KIND_LABELS, KINDS_BY_BLOCK, canSetStatus, displayName, dependentsOf, ELECTIVE_CATALOG, formatCredits, MAX_SEMESTER, prerequisitesOf, STATUS_LABELS, unmetPrerequisites } from '../plan'
 import type { Block, Course, CourseStatus, ElectiveKind } from '../types'
+import type { CourseKind } from '../plan'
 import Icon from './Icon'
 
 export interface PlanningProps {
@@ -40,6 +41,7 @@ export function Planning({ courses, onCoursesChange, onViewProgress, onSave, onR
   const [view, setView] = useState<View>('detalle')
   const [hoverId, setHoverId] = useState<string | null>(null)
   const [filter, setFilter] = useState<Filter>('todas')
+  const [kind, setKind] = useState<'todas' | CourseKind>('todas')
   const [hideDone, setHideDone] = useState(false)
   const [notice, setNotice] = useState('')
   const [draggingId, setDraggingId] = useState<string | null>(null)
@@ -75,7 +77,9 @@ export function Planning({ courses, onCoursesChange, onViewProgress, onSave, onR
     update(course.id, { status })
   }
 
-  const isVisible = (course: Course) => (filter === 'todas' || course.block === filter) && !(hideDone && course.status === 'cursada')
+  const isVisible = (course: Course) => (filter === 'todas' || course.block === filter) && (kind === 'todas' || courseKind(course) === kind) && !(hideDone && course.status === 'cursada')
+  const english = englishCount(courses)
+  const chooseFilter = (next: Filter) => { setFilter(next); setKind('todas') }
 
   const onDragStart = (event: DragEvent, course: Course) => {
     event.dataTransfer.setData('text/plain', course.id)
@@ -124,9 +128,21 @@ export function Planning({ courses, onCoursesChange, onViewProgress, onSave, onR
         <fieldset className="segmented-control">
           <legend className="sr-only">Mostrar materias de</legend>
           {FILTERS.map((item) => (
-            <button key={item.id} className={filter === item.id ? 'is-active' : ''} type="button" aria-pressed={filter === item.id} onClick={() => setFilter(item.id)}>{item.label}</button>
+            <button key={item.id} className={filter === item.id ? 'is-active' : ''} type="button" aria-pressed={filter === item.id} onClick={() => chooseFilter(item.id)}>{item.label}</button>
           ))}
         </fieldset>
+        {filter !== 'todas' && (
+          <fieldset className="segmented-control">
+            <legend className="sr-only">Tipo de materia</legend>
+            <button className={kind === 'todas' ? 'is-active' : ''} type="button" aria-pressed={kind === 'todas'} onClick={() => setKind('todas')}>Todos los tipos</button>
+            {KINDS_BY_BLOCK[filter].map((item) => (
+              <button key={item} className={kind === item ? 'is-active' : ''} type="button" aria-pressed={kind === item} onClick={() => setKind(item)}>{KIND_LABELS[item]}</button>
+            ))}
+          </fieldset>
+        )}
+        <span className={`english-counter${english >= ENGLISH_REQUIRED ? ' is-complete' : ''}`} title="Cada alumno debe cursar 5 materias en inglés. Marca «Cursar en inglés» en las materias que tengan esa versión.">
+          <Icon name={english >= ENGLISH_REQUIRED ? 'check' : 'info'} size={16} />En inglés <strong>{english} de {ENGLISH_REQUIRED}</strong>
+        </span>
         <label className="check-row"><input type="checkbox" checked={hideDone} onChange={(event) => setHideDone(event.target.checked)} /><span>Ocultar cursadas</span></label>
       </div>
 
@@ -167,13 +183,13 @@ export function Planning({ courses, onCoursesChange, onViewProgress, onSave, onR
                         className={`mini-card mini-card--${course.block} mini-card--${course.status}${related ? ' is-related' : ''}${hoverId && !related ? ' is-dim' : ''}${draggingId === course.id ? ' is-dragging' : ''}`}
                         key={course.id}
                         draggable
-                        title={`${displayName(course)} · ${formatCredits(course.credits)} cr. · ${STATUS_LABELS[course.status]}${requirements.length ? ` · Requiere: ${requirements.map(displayName).join(', ')}` : ''}`}
+                        title={`${displayName(course)}${course.english ? ' (en inglés)' : ''} · ${formatCredits(course.credits)} cr. · ${STATUS_LABELS[course.status]}${requirements.length ? ` · Requiere: ${requirements.map(displayName).join(', ')}` : ''}`}
                         onMouseEnter={() => setHoverId(course.id)}
                         onMouseLeave={() => setHoverId(null)}
                         onDragStart={(event) => onDragStart(event, course)}
                         onDragEnd={endDrag}
                       >
-                        <span className="mini-card__name">{displayName(course)}</span>
+                        <span className="mini-card__name">{displayName(course)}{course.english && hasEnglishVersion(course) ? ' · EN' : ''}</span>
                         <span className="mini-card__credits">{formatCredits(course.credits)}</span>
                       </article>
                     )
@@ -192,9 +208,15 @@ export function Planning({ courses, onCoursesChange, onViewProgress, onSave, onR
                       </header>
 
                       {course.elective ? (
-                        <ElectivePicker course={course} onChange={(choice) => update(course.id, { choice })} />
+                        <ElectivePicker course={course} onChange={(choice) => update(course.id, { choice, english: false })} />
                       ) : (
                         <h3>{course.name}</h3>
+                      )}
+                      {hasEnglishVersion(course) && (
+                        <label className="check-row course-card__english">
+                          <input type="checkbox" checked={Boolean(course.english)} onChange={(event) => update(course.id, { english: event.target.checked })} />
+                          <span>Cursar en inglés</span>
+                        </label>
                       )}
                       {course.elective === 'minor' && (
                         <label className="course-card__credit-edit">

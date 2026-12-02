@@ -25,6 +25,8 @@ export interface Course {
   choice?: string
   /** Pertenece a la Ruta Liderazgo-Emprendimiento. */
   leRoute?: boolean
+  /** El alumno la cursa en su versión en inglés. */
+  english?: boolean
 }
 
 /** Lo único que se guarda por materia; el resto sale de la definición del plan. */
@@ -34,6 +36,7 @@ export interface PlanEntry {
   status: CourseStatus
   choice?: string
   credits?: number
+  english?: boolean
 }
 
 export interface StoredUser {

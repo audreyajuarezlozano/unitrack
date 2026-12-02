@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
 import { groupRanges } from '../calendar/filters'
 import { NEXT_PERIOD, SEMESTER_MONTHS } from '../calendar/official2026'
@@ -6,6 +6,7 @@ import { inkOn, SIGNAL_GROUPS, SIGNAL_ORDER, SIGNALS } from '../calendar/signals
 import type { SignalId } from '../calendar/signals'
 import { formatLongDate, parseDateKey, toDateKey } from '../lib/dates'
 import type { UniversityEvent } from '../types'
+import Icon from './Icon'
 import SignalIcon from './SignalIcon'
 
 const WEEKDAYS = ['L', 'M', 'M', 'J', 'V', 'S', 'D']
@@ -30,6 +31,9 @@ interface SemesterCalendarProps {
 
 /** Los cinco meses del semestre en una sola pantalla, con la señalética a un lado, como el calendario impreso. */
 export default function SemesterCalendar({ events, today, highlight, selected, onSelect }: SemesterCalendarProps) {
+  const viewRef = useRef<HTMLDivElement>(null)
+  const [anchor, setAnchor] = useState<{ top: number; left: number; above: boolean } | null>(null)
+
   const byDate = useMemo(() => {
     const map = new Map<string, SignalId[]>()
     for (const event of events) {
@@ -47,10 +51,6 @@ export default function SemesterCalendar({ events, today, highlight, selected, o
 
   /** Panel junto a diciembre: el día elegido, las fechas del filtro o lo que viene. */
   const panel = useMemo(() => {
-    if (selected) {
-      const signals = byDate.get(selected) ?? []
-      return { title: formatLongDate(parseDateKey(selected)!), rows: signals.map((signal) => ({ signal, text: SIGNALS[signal].label })), empty: 'Sin eventos este día.' }
-    }
     if (highlight) {
       const rows = SIGNAL_ORDER.filter((signal) => highlight.has(signal)).flatMap((signal) => {
         const dates = events.filter((event) => event.signal === signal).map((event) => event.date)
@@ -60,10 +60,43 @@ export default function SemesterCalendar({ events, today, highlight, selected, o
     }
     const upcoming = [...byDate.entries()].filter(([date]) => date >= todayKey).sort(([a], [b]) => a.localeCompare(b)).slice(0, 6)
     return { title: 'Próximas fechas', rows: upcoming.map(([date, signals]) => ({ signal: signals[0], text: `${rangeLabel(date, date)} · ${SIGNALS[signals[0]].label}` })), empty: 'No quedan fechas en este periodo.' }
-  }, [selected, highlight, byDate, events, todayKey])
+  }, [highlight, byDate, events, todayKey])
+
+  /** La ventana del día se coloca junto a la fecha elegida, para no tener que bajar a buscarla. */
+  useLayoutEffect(() => {
+    const place = () => {
+      const container = viewRef.current
+      const button = selected && container?.querySelector<HTMLElement>(`[data-date="${selected}"]`)
+      if (!container || !button) return setAnchor(null)
+      const box = container.getBoundingClientRect()
+      const target = button.getBoundingClientRect()
+      const width = Math.min(300, box.width)
+      const left = Math.max(0, Math.min(box.width - width, target.left - box.left + target.width / 2 - width / 2))
+      const above = target.bottom + 260 > window.innerHeight && target.top > 260
+      setAnchor({ top: (above ? target.top : target.bottom) - box.top + (above ? -8 : 8), left, above })
+    }
+    place()
+    window.addEventListener('resize', place)
+    return () => window.removeEventListener('resize', place)
+  }, [selected, events])
+
+  useEffect(() => {
+    if (!selected) return
+    viewRef.current?.querySelector<HTMLElement>(`[data-date="${selected}"]`)?.scrollIntoView({ block: 'nearest' })
+    const close = (event: MouseEvent) => {
+      const target = event.target as HTMLElement
+      if (!target.closest('.day-popover') && !target.closest('.month-day')) onSelect(null)
+    }
+    const escape = (event: KeyboardEvent) => { if (event.key === 'Escape') onSelect(null) }
+    document.addEventListener('mousedown', close)
+    document.addEventListener('keydown', escape)
+    return () => { document.removeEventListener('mousedown', close); document.removeEventListener('keydown', escape) }
+  }, [selected, onSelect])
+
+  const selectedSignals = selected ? byDate.get(selected) ?? [] : []
 
   return (
-    <div className="semester-view">
+    <div className="semester-view" ref={viewRef}>
       <aside className="semester-legend" aria-label="Señalética">
         <div className="semester-legend__columns">
           {SIGNAL_GROUPS.map((group) => {
@@ -111,6 +144,7 @@ export default function SemesterCalendar({ events, today, highlight, selected, o
                     <button
                       type="button"
                       key={key}
+                      data-date={key}
                       role="gridcell"
                       className={`month-day${main ? ' has-event' : ''}${key === todayKey ? ' is-today' : ''}${key === selected ? ' is-selected' : ''}${highlight && !main ? ' is-dim' : ''}`}
                       style={main ? colorVars(main) : undefined}
@@ -138,6 +172,18 @@ export default function SemesterCalendar({ events, today, highlight, selected, o
           ) : <p>{panel.empty}</p>}</div>
         </section>
       </div>
+
+      {selected && anchor && (
+        <div className={`day-popover${anchor.above ? ' is-above' : ''}`} role="dialog" aria-label={formatLongDate(parseDateKey(selected)!)} style={{ top: anchor.top, left: anchor.left }}>
+          <header>
+            <strong>{formatLongDate(parseDateKey(selected)!)}</strong>
+            <button type="button" className="icon-button icon-button--sm" aria-label="Cerrar" onClick={() => onSelect(null)}><Icon name="close" size={16} /></button>
+          </header>
+          {selectedSignals.length ? (
+            <ul>{selectedSignals.map((signal) => <li key={signal} style={colorVars(signal)}><SignalIcon signal={signal} size={16} />{SIGNALS[signal].label}</li>)}</ul>
+          ) : <p>Sin eventos este día.</p>}
+        </div>
+      )}
     </div>
   )
 }

@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react'
-import { BLOCK_LABELS, displayName, formatCredits, STATUS_LABELS as ALL_STATUS_LABELS, totalsByBlock } from '../plan'
+import { BLOCK_LABELS, displayName, englishCount, ENGLISH_REQUIRED, formatCredits, STATUS_LABELS as ALL_STATUS_LABELS, totalsByBlock } from '../plan'
 import type { Course, CourseStatus } from '../types'
 
 export interface ProgressProps {
@@ -28,7 +28,7 @@ export function Progress({ courses, onBack }: ProgressProps) {
         <span className="empty-state__icon" aria-hidden="true">↗</span>
         <h1 id="progress-empty-title">Todavía no hay progreso que mostrar</h1>
         <p>Necesitas un plan académico para calcular tus indicadores.</p>
-        <button className="button button--secondary" type="button" onClick={onBack}>Volver a Planeación</button>
+        <button className="button button--secondary" type="button" onClick={onBack}>Ver planeación</button>
       </section>
     )
   }
@@ -37,9 +37,11 @@ export function Progress({ courses, onBack }: ProgressProps) {
     <section className="progress-page" aria-labelledby="progress-title">
       <header className="page-heading">
         <div>
-          <button className="back-link" type="button" onClick={onBack}>← Volver a Planeación</button>
           <p className="eyebrow">Progreso académico</p>
           <h1 id="progress-title">Tu recorrido, de un vistazo</h1>
+        </div>
+        <div className="heading-actions">
+          <button className="button button--secondary" type="button" onClick={onBack}>Ver planeación</button>
         </div>
       </header>
 
@@ -56,6 +58,7 @@ export function Progress({ courses, onBack }: ProgressProps) {
       <div className="metric-grid">
         <article className="metric-card"><span>Créditos completados</span><strong>{formatCredits(completedCredits)}</strong><small>de {formatCredits(totalCredits)} totales</small></article>
         <article className="metric-card"><span>Créditos pendientes</span><strong>{formatCredits(pendingCredits)}</strong><small>incluye {formatCredits(currentCredits)} en curso</small></article>
+        <article className="metric-card"><span>Materias en inglés</span><strong>{englishCount(plan)}</strong><small>de {ENGLISH_REQUIRED} requeridas</small></article>
         <article className="metric-card"><span>Materias cursadas</span><strong>{plan.filter((course) => course.status === 'cursada').length}</strong><small>de {plan.length} materias</small></article>
       </div>
 

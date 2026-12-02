@@ -8,7 +8,7 @@ import ProfileModal from './components/ProfileModal'
 import Progress from './components/Progress'
 import Tutorial from './components/Tutorial'
 import UniTrackLogo from './components/UniTrackLogo'
-import { buildPlan } from './plan'
+import { applySemesterProgress, buildPlan } from './plan'
 import { clearSession, getSession, getSidebarCollapsed, getTutorialHidden, loadSavedPlan, savePlan, seedDemoUser, setSession, setSidebarCollapsed, setTutorialHidden, updateProfile } from './lib/storage'
 import type { AppView, Course, SessionUser } from './types'
 
@@ -160,7 +160,7 @@ function App() {
           )}
           {view === 'progreso' && <Progress courses={courses} onBack={() => setView('planeacion')} />}
           {view === 'calendario' && <Calendar />}
-          {view === 'finanzas' && <Finance scholarship={user.scholarship} scholarshipPercent={user.scholarshipPercent} semester={user.semester} scholarshipBySemester={user.scholarshipBySemester} />}
+          {view === 'finanzas' && <Finance scholarship={user.scholarship} scholarshipPercent={user.scholarshipPercent} semester={user.semester} scholarshipBySemester={user.scholarshipBySemester} courses={courses} />}
         </main>
       </div>
 
@@ -175,6 +175,13 @@ function App() {
           onSave={(changes) => {
             const updated = updateProfile(user.id, changes)
             if (updated) {
+              if (changes.semester !== user.semester) {
+                // El avance de carrera cambió: las materias y el progreso se ajustan al nuevo semestre.
+                const savedBase = applySemesterProgress(savedCourses ?? buildPlan(user.career) ?? [], changes.semester)
+                savePlan(user.id, savedBase)
+                setSavedCourses(savedBase)
+                setCourses((current) => applySemesterProgress(current, changes.semester))
+              }
               setUser(updated)
               setToast({ kind: 'success', text: 'Perfil actualizado' })
             }

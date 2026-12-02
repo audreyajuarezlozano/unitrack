@@ -38,6 +38,19 @@ export const ELECTIVE_CATALOG: Record<ElectiveKind, string[]> = {
   anahuac: ['Administración de proyectos de responsabilidad social', 'Business Model Innovation', 'Creación de imagen y estilo personal', 'Diálogo entre religión y mundo actual', 'Formación de equipos de trabajo y liderazgo comprometido', 'Inteligencia emocional', 'La empresa a través del método del caso', 'Liderando proyectos creativos', 'Manejo de conflictos y toma de decisiones', 'Oratoria y comunicación política', 'Pensamiento crítico y creativo', 'Proyecto CULMEN', 'Proyecto deportivo de impacto económico y social', 'Seminario de argumentación y negociación', 'Sinergia gubernamental', 'Solución creativa de problemas', 'Visión, mentalidad y liderazgo'],
 }
 
+/*
+  Materias que tienen versión en inglés (según "Oferta materias diversas UAC 202410").
+  Cada alumno debe cursar 5 materias en inglés; las de la carrera no cuentan porque no tienen esa versión.
+*/
+export const ENGLISH_REQUIRED = 5
+export const ENGLISH_FIXED = ['hum1401', 'hum1402', 'hum1403', 'hum1405', 'ldr1401', 'ldr2401', 'emp1401', 'emp1402']
+export const ENGLISH_ELECTIVES: Record<ElectiveKind, string[]> = {
+  minor: [],
+  taller: ['Cine', 'Taller de apreciación musical'],
+  interdisciplinaria: ['Nutrición y salud', 'Finanzas personales', 'Principios de economía y finanzas', 'Sustainable human development', 'Wellbeing', 'Introduction to artificial intelligence'],
+  anahuac: ['Creación de imagen y estilo personal', 'Inteligencia emocional', 'Business Model Innovation', 'Pensamiento crítico y creativo'],
+}
+
 /* ── Materias de la carrera: Diseño Multimedia ─────────── */
 const DISENO_MULTIMEDIA: CourseDef[] = [
   // Semestre 1

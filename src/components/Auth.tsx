@@ -64,7 +64,10 @@ function PasswordInput({ label, value, onChange, autoComplete, errorId, error, i
 }
 
 export default function Auth({ onAuthenticated }: AuthProps) {
-  const [mode, setMode] = useState<'login' | 'register'>('login')
+  const [mode, setMode] = useState<'login' | 'register' | 'forgot'>('login')
+  const [resetEmail, setResetEmail] = useState('')
+  const [resetError, setResetError] = useState('')
+  const [resetSent, setResetSent] = useState(false)
   // El usuario de prueba viene escrito de inicio para poder entrar con un clic.
   const [email, setEmail] = useState(DEMO_USER.email)
   const [password, setPassword] = useState(DEMO_USER.password)
@@ -74,8 +77,10 @@ export default function Auth({ onAuthenticated }: AuthProps) {
   const [form, setForm] = useState(initialForm)
   const [errors, setErrors] = useState<FieldErrors>({})
 
-  const switchMode = (next: 'login' | 'register') => {
+  const switchMode = (next: 'login' | 'register' | 'forgot') => {
     setMode(next)
+    setResetError('')
+    setResetSent(false)
     setLoginError('')
     setErrors({})
   }
@@ -93,6 +98,17 @@ export default function Auth({ onAuthenticated }: AuthProps) {
       return
     }
     onAuthenticated(user)
+  }
+
+  /* Solo demostración: no se envía ningún correo. */
+  const submitReset = (event: FormEvent) => {
+    event.preventDefault()
+    if (!/^\S+@\S+\.\S+$/.test(resetEmail.trim())) {
+      setResetError('Escribe un correo válido, por ejemplo nombre@anahuac.mx.')
+      return
+    }
+    setResetError('')
+    setResetSent(true)
   }
 
   const validateRegister = () => {
@@ -165,7 +181,7 @@ export default function Auth({ onAuthenticated }: AuthProps) {
         <div className="auth-card">
           <header className="auth-header">
             <div className="mobile-brand"><UniTrackLogo compact /><span>UniTrack</span></div>
-            <h2>{mode === 'login' ? 'Bienvenido de vuelta' : 'Crea tu cuenta'}</h2>
+            <h2>{mode === 'login' ? 'Bienvenido de vuelta' : mode === 'register' ? 'Crea tu cuenta' : 'Recupera tu contraseña'}</h2>
           </header>
 
           {mode === 'login' ? (
@@ -176,10 +192,25 @@ export default function Auth({ onAuthenticated }: AuthProps) {
                 <input type="email" value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="email" placeholder="nombre@anahuac.mx" aria-invalid={Boolean(loginError)} />
               </label>
               <PasswordInput label="Contraseña" value={password} onChange={setPassword} autoComplete="current-password" invalid={Boolean(loginError)} />
+              <button className="text-button forgot-link" type="button" onClick={() => { setResetEmail(email); switchMode('forgot') }}>¿Olvidaste tu contraseña?</button>
               {loginError && <Alert kind="error">{loginError}</Alert>}
               <div className="form-actions">
                 <button className="button button--primary button--full" type="submit">Iniciar sesión</button>
                 <button className="text-button" type="button" onClick={() => switchMode('register')}>Crear cuenta</button>
+              </div>
+            </form>
+          ) : mode === 'forgot' ? (
+            <form className="form-stack" onSubmit={submitReset} noValidate>
+              <p className="auth-hint">Escribe tu correo institucional y te enviaremos las instrucciones para crear una contraseña nueva.</p>
+              <label className="field">
+                <span>Correo institucional</span>
+                <input type="email" value={resetEmail} onChange={(event) => { setResetEmail(event.target.value); setResetSent(false) }} autoComplete="email" placeholder="nombre@anahuac.mx" aria-invalid={Boolean(resetError)} />
+              </label>
+              {resetError && <Alert kind="error">{resetError}</Alert>}
+              {resetSent && <Alert kind="success">Si el correo está registrado, recibirás las instrucciones en unos minutos. (Demostración: no se envía ningún correo.)</Alert>}
+              <div className="form-actions">
+                <button className="button button--primary button--full" type="submit">Enviar instrucciones</button>
+                <button className="text-button" type="button" onClick={() => switchMode('login')}>Volver a iniciar sesión</button>
               </div>
             </form>
           ) : (

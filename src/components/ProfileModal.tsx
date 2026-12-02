@@ -44,7 +44,8 @@ export default function ProfileModal({ user, onClose, onSave }: ProfileModalProp
 
   const chooseScholarship = (value: string) => {
     setScholarship(value)
-    if (value === NO_SCHOLARSHIP) setPercents(Object.fromEntries(SEMESTERS.map((item) => [item, '0'])))
+    // Sin beca ahora: este semestre y los siguientes quedan en 0; lo anterior (historial) se conserva.
+    if (value === NO_SCHOLARSHIP) setPercents((current) => Object.fromEntries(SEMESTERS.map((item) => [item, item >= semester ? '0' : current[item]])))
   }
 
   const setPercent = (target: number, value: string) => setPercents((current) => ({ ...current, [target]: value }))
@@ -60,14 +61,10 @@ export default function ProfileModal({ user, onClose, onSave }: ProfileModalProp
     if (name.trim().length < 3) next.name = 'Escribe tu nombre completo.'
     for (const item of SEMESTERS) {
       const raw = percents[item].trim()
-      if (raw === '') {
-        if (item === semester) next[`p${item}`] = 'Falta el porcentaje de este semestre.'
-        continue
-      }
+      if (raw === '') continue // vacío = ese semestre fue sin beca (0%)
       const value = Number(raw)
       if (!Number.isFinite(value) || value < 0 || value > 100) next[`p${item}`] = 'Debe estar entre 0 y 100.'
     }
-    if (hasScholarship && !next[`p${semester}`] && Number(percents[semester]) === 0) next[`p${semester}`] = 'Con beca, el semestre actual debe ser mayor a 0%.'
     return next
   }
 
@@ -77,7 +74,7 @@ export default function ProfileModal({ user, onClose, onSave }: ProfileModalProp
     setErrors(found)
     if (Object.keys(found).length) return
     const bySemester: Record<string, number> = {}
-    for (const item of SEMESTERS) if (percents[item].trim() !== '') bySemester[String(item)] = Number(percents[item])
+    for (const item of SEMESTERS) bySemester[String(item)] = percents[item].trim() === '' ? 0 : Number(percents[item])
     onSave({ name: name.trim(), semester, scholarship, scholarshipPercent: bySemester[String(semester)], scholarshipBySemester: bySemester })
   }
 
@@ -109,15 +106,19 @@ export default function ProfileModal({ user, onClose, onSave }: ProfileModalProp
           </label>
         </div>
 
+        {semester !== user.semester && (
+          <div className="alert" role="status"><Icon name="info" size={20} /><span>Al guardar, las materias de tu planeación de los semestres anteriores al {semester}º se marcarán como cursadas y tu progreso se actualizará.</span></div>
+        )}
+
         <fieldset className="profile-scholarship">
           <legend>Porcentaje de beca por semestre</legend>
-          <p>La beca puede cambiar de un semestre a otro. Deja vacío un semestre si no lo recuerdas.</p>
+          <p>La beca puede cambiar de un semestre a otro. Si en un semestre no tuviste beca, déjalo vacío o en 0.</p>
           <div className="profile-percents">
             {SEMESTERS.map((item) => (
               <label key={item} className={`profile-percent${item === semester ? ' is-current' : ''}`}>
                 <span>Sem. {item}{item === semester ? ' · actual' : ''}</span>
                 <div className="input-suffix">
-                  <input type="number" min={0} max={100} inputMode="decimal" value={percents[item]} disabled={!hasScholarship} aria-invalid={Boolean(errors[`p${item}`])} onChange={(event) => setPercent(item, event.target.value)} />
+                  <input type="number" min={0} max={100} inputMode="decimal" value={percents[item]} disabled={!hasScholarship && item >= semester} placeholder="0" aria-invalid={Boolean(errors[`p${item}`])} onChange={(event) => setPercent(item, event.target.value)} />
                   <span>%</span>
                 </div>
               </label>

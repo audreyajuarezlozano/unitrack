@@ -91,3 +91,7 @@
 
 .course-card__credit-edit { display: flex; justify-content: space-between; align-items: center; gap: var(--space-2); color: var(--muted); font-size: var(--text-xs); font-weight: 700; }
 .course-card__credit-edit input { width: 64px; min-height: var(--control-h-xs); padding: 0 var(--space-2); font-size: var(--text-xs); font-weight: 700; text-align: right; }
+
+.english-counter { display: inline-flex; align-items: center; gap: var(--space-1); padding: 0 var(--space-3); min-height: var(--control-h-sm); border: 1px solid var(--control-border); border-radius: var(--radius-sm); font-size: var(--text-sm); font-weight: 700; }
+.english-counter.is-complete { border-color: var(--positive); color: var(--positive); }
+.course-card__english { font-size: var(--text-xs); font-weight: 700; }

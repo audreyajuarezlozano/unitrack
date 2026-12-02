@@ -1,6 +1,6 @@
 /* Reglas del plan: seriación (materias que dependen de otras) y totales por bloque. */
 import type { Block, Course, CourseStatus } from '../types'
-import { ELECTIVE_NAMES } from './courses'
+import { ELECTIVE_NAMES, ENGLISH_ELECTIVES, ENGLISH_FIXED } from './courses'
 
 export const MAX_SEMESTER = 8
 
@@ -91,3 +91,48 @@ export function totalsByBlock(courses: Course[]): BlockTotals[] {
 }
 
 export const formatCredits = (value: number) => (Number.isInteger(value) ? String(value) : value.toFixed(1))
+
+/* ── Tipos específicos de materia (más finos que los tres bloques) ─────────── */
+export type CourseKind = 'carrera' | 'minor' | 'taller' | 'interdisciplinaria' | 'emprendimiento' | 'humanidades' | 'anahuac'
+
+export const KIND_LABELS: Record<CourseKind, string> = {
+  carrera: 'Materias de la carrera',
+  minor: 'Minor',
+  taller: 'Talleres',
+  interdisciplinaria: 'Electivas interdisciplinarias',
+  emprendimiento: 'Emprendimiento y resp. social',
+  humanidades: 'Humanidades y liderazgo',
+  anahuac: 'Electivas Anáhuac',
+}
+
+export const KINDS_BY_BLOCK: Record<Block, CourseKind[]> = {
+  profesional: ['carrera', 'minor'],
+  interdisciplinario: ['taller', 'interdisciplinaria', 'emprendimiento'],
+  anahuac: ['humanidades', 'anahuac'],
+}
+
+export function courseKind(course: Course): CourseKind {
+  if (course.elective) return course.elective === 'minor' ? 'minor' : course.elective === 'taller' ? 'taller' : course.elective === 'interdisciplinaria' ? 'interdisciplinaria' : 'anahuac'
+  if (course.block === 'profesional') return 'carrera'
+  return course.block === 'interdisciplinario' ? 'emprendimiento' : 'humanidades'
+}
+
+/* ── Materias en inglés ────────────────────────────────────────────────────── */
+/** ¿Existe una versión en inglés de esta materia? En electivas depende de la materia elegida. */
+export function hasEnglishVersion(course: Course): boolean {
+  if (!course.elective) return ENGLISH_FIXED.includes(course.id)
+  return Boolean(course.choice && ENGLISH_ELECTIVES[course.elective].includes(course.choice))
+}
+
+export const englishCount = (courses: Course[]) => courses.filter((course) => course.english && hasEnglishVersion(course)).length
+
+/* ── Avance de carrera ─────────────────────────────────────────────────────── */
+/** Marca como cursadas las materias de semestres anteriores al actual, en curso las del actual y pendientes las siguientes. */
+export function applySemesterProgress(courses: Course[], semester: number): Course[] {
+  return courses.map((course) => ({
+    ...course,
+    status: course.plannedSemester < semester ? 'cursada' : course.plannedSemester === semester ? 'en-curso' : 'pendiente',
+  }))
+}
+
+export const creditsInSemester = (courses: Course[], semester: number) => courses.filter((course) => course.plannedSemester === semester).reduce((sum, course) => sum + course.credits, 0)

@@ -111,13 +111,13 @@ export function loadSavedPlan(userId: string, career: string): Course[] | null {
   const saved = new Map(entries.map((entry) => [entry.id, entry]))
   return base.map((course) => {
     const entry = saved.get(course.id)
-    return entry ? { ...course, plannedSemester: entry.plannedSemester, status: entry.status, choice: entry.choice, credits: course.elective === 'minor' && entry.credits ? entry.credits : course.credits } : course
+    return entry ? { ...course, plannedSemester: entry.plannedSemester, status: entry.status, choice: entry.choice, english: entry.english, credits: course.elective === 'minor' && entry.credits ? entry.credits : course.credits } : course
   })
 }
 
 /** Solo se guarda lo que el alumno puede cambiar; así el plan oficial se puede corregir sin perder su avance. */
 export function savePlan(userId: string, plan: Course[]): void {
-  const entries: PlanEntry[] = plan.map(({ id, plannedSemester, status, choice, credits, elective }) => ({ id, plannedSemester, status, ...(choice ? { choice } : {}), ...(elective === 'minor' ? { credits } : {}) }))
+  const entries: PlanEntry[] = plan.map(({ id, plannedSemester, status, choice, credits, elective, english }) => ({ id, plannedSemester, status, ...(choice ? { choice } : {}), ...(english ? { english } : {}), ...(elective === 'minor' ? { credits } : {}) }))
   writeJson(`${PLAN_PREFIX}${userId}`, entries)
 }
 

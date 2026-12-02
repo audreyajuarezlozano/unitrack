@@ -96,7 +96,7 @@
 }
 
 /* Vista de semestre completo: señalética a la izquierda, cinco meses a la derecha */
-.semester-view { display: grid; grid-template-columns: minmax(300px, 5fr) 7fr; gap: var(--space-4); align-items: start; }
+.semester-view { position: relative; display: grid; grid-template-columns: minmax(300px, 5fr) 7fr; gap: var(--space-4); align-items: start; }
 .semester-legend { padding: var(--space-4); border: var(--border); border-top: 6px solid var(--orange); border-radius: var(--radius-lg); background: var(--paper); display: grid; gap: var(--space-4); }
 .semester-legend__columns { columns: 2; column-gap: var(--space-4); }
 .semester-legend section { break-inside: avoid; margin-bottom: var(--space-3); }
@@ -148,3 +148,12 @@
 
 @media (max-width: 1180px) { .semester-view { grid-template-columns: 1fr; } .semester-legend { order: 2; } }
 @media (max-width: 640px) { .semester-months { grid-template-columns: 1fr; } .semester-legend__columns { columns: 1; } }
+
+/* Ventana del día elegido: aparece junto a la fecha */
+.day-popover { position: absolute; z-index: 30; width: min(300px, 100%); padding: var(--space-3) var(--space-4) var(--space-4); border: var(--border); border-top: 6px solid var(--orange); border-radius: var(--radius-lg); background: var(--paper); box-shadow: var(--shadow-pop); display: grid; gap: var(--space-2); }
+.day-popover.is-above { transform: translateY(-100%); }
+.day-popover header { display: flex; justify-content: space-between; align-items: center; gap: var(--space-2); }
+.day-popover header strong { font-size: var(--text-sm); }
+.day-popover ul { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--space-1); }
+.day-popover li { display: flex; align-items: flex-start; gap: var(--space-2); font-size: var(--text-xs); line-height: 1.3; }
+.day-popover p { margin: 0; color: var(--muted); font-size: var(--text-sm); }
