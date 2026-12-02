@@ -62,7 +62,7 @@ export interface UniversityEvent {
   category: 'academico' | 'tramite' | 'comunidad' | 'receso'
   location: string
   description: string
-  signal?: 'course-adjustment' | 'semester-start' | 'first-evaluation' | 'registration-payment' | 'tuition-payment' | 'holiday' | 'service-social' | 'second-evaluation'
+  signal?: string
 }
 
 export type AppView = 'planeacion' | 'progreso' | 'calendario' | 'finanzas'

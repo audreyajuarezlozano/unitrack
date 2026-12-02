@@ -17,9 +17,9 @@
 .sidebar-brand .unitrack-logo__mark { width: 50px; }
 .sidebar-brand .unitrack-logo__word { font-size: var(--text-lg); }
 
-.main-nav { display: grid; gap: var(--space-2); margin: 0 14px 0 0; padding-top: 20px; border-top: 5px solid var(--orange); }
+.main-nav { display: grid; gap: var(--space-1); margin: 0 var(--space-3) 0 0; padding-top: var(--space-4); border-top: 5px solid var(--orange); }
 .nav-item {
-  width: 100%; min-height: var(--control-h); padding: 0 var(--space-5) 0 var(--space-4);
+  width: 100%; min-height: var(--control-h); padding: 0 var(--space-3) 0 calc(var(--space-5) - 3px);
   border: 0; border-left: 3px solid transparent; border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
   display: flex; align-items: center; gap: var(--space-3);
   color: var(--ink); background: transparent; text-align: left; font-weight: 700; white-space: nowrap;
@@ -28,11 +28,11 @@
 .nav-item:hover { background: var(--orange-soft); border-left-color: var(--orange); }
 .nav-item.active { color: #fff; background: var(--orange-strong); border-left-color: var(--orange-strong); }
 
-.sidebar-foot { margin-top: auto; padding: var(--space-4) var(--space-4) 0; border-top: 2px solid var(--ink); display: grid; gap: var(--space-3); }
+.sidebar-foot { margin-top: auto; padding: var(--space-4) 0 0; border-top: 2px solid var(--ink); display: grid; gap: var(--space-2); }
 .sidebar-toggle {
-  min-height: var(--control-h); padding: 0 var(--space-3);
-  border: 2px solid transparent; border-radius: var(--radius-sm);
-  display: flex; align-items: center; gap: var(--space-2);
+  min-height: var(--control-h); margin-right: var(--space-3); padding: 0 var(--space-3) 0 calc(var(--space-5) - 3px);
+  border: 0; border-left: 3px solid transparent; border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  display: flex; align-items: center; gap: var(--space-3);
   color: var(--ink); background: transparent; font-weight: 700; white-space: nowrap;
   transition: background var(--transition), border-color var(--transition);
 }
@@ -40,19 +40,20 @@
 .sidebar-toggle .icon { transition: transform .2s ease; }
 .is-collapsed .sidebar-toggle .icon { transform: scaleX(-1); }
 
-.semester-mini { display: flex;    justify-content: space-between; grid-template-columns: auto 1fr; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4); border: var(--border); border-radius: var(--radius-sm); }
+.semester-mini { margin: 0 var(--space-4); display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4); border: var(--border); border-radius: var(--radius-sm); }
 .semester-mini > span { color: var(--orange-ink); font-size: var(--text-xs); font-weight: 800; letter-spacing: .12em; }
 .semester-mini strong { font-size: var(--text-lg); line-height: 1; }
 
 /* Barra contraída: solo íconos */
-.is-collapsed .sidebar-foot { padding-inline: 12px; }
+.is-collapsed .sidebar-foot { padding-inline: 0; }
+.is-collapsed .sidebar-toggle { margin-right: var(--space-2); }
 .is-collapsed .sidebar-brand { justify-items: center; padding-inline: 0; }
 .is-collapsed .nav-item span,
 .is-collapsed .sidebar-toggle span { display: none; }
 .is-collapsed .main-nav { margin-right: 8px; }
 .is-collapsed .nav-item,
 .is-collapsed .sidebar-toggle { justify-content: center; padding: 0; }
-.is-collapsed .semester-mini { grid-template-columns: 1fr; gap: var(--space-1); padding: var(--space-2) var(--space-1); justify-items: center; }
+.is-collapsed .semester-mini { grid-template-columns: 1fr; gap: var(--space-1); padding: var(--space-2) var(--space-1); margin-inline: var(--space-2); justify-items: center; }
 .is-collapsed .semester-mini strong { font-size: var(--text-lg); }
 
 /* ── Zona de trabajo y barra superior ──────────────────── */

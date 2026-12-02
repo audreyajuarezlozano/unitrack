@@ -1,16 +1,8 @@
 /* Calendario */
 
 /* Cada tipo de evento define sus colores una sola vez; los demás estilos los reutilizan */
-[data-signal] { --signal-text: var(--ink); }
-[data-signal="course-adjustment"]    { --signal: var(--signal-course-adjustment);    --signal-ink: var(--signal-course-adjustment-ink); }
-[data-signal="semester-start"]       { --signal: var(--signal-semester-start);       --signal-ink: var(--signal-semester-start-ink); }
-[data-signal="first-evaluation"]     { --signal: var(--signal-first-evaluation);     --signal-ink: var(--signal-first-evaluation-ink); }
-[data-signal="registration-payment"] { --signal: var(--signal-registration-payment); --signal-ink: var(--signal-registration-payment-ink); }
-[data-signal="tuition-payment"]      { --signal: var(--signal-tuition-payment);      --signal-ink: var(--signal-tuition-payment-ink); }
-[data-signal="holiday"]              { --signal: var(--signal-holiday);              --signal-ink: var(--signal-holiday-ink); --signal-text: #fff; }
-[data-signal="service-social"]       { --signal: var(--signal-service-social);       --signal-ink: var(--signal-service-social-ink); --signal-text: #fff; }
-[data-signal="second-evaluation"]    { --signal: var(--signal-second-evaluation);    --signal-ink: var(--signal-second-evaluation-ink); }
-.signal-icon { flex: 0 0 auto; vertical-align: middle; color: var(--signal-ink); }
+[style*="--signal"] { --signal-text: var(--ink); }
+.signal-icon { flex: 0 0 auto; vertical-align: middle; color: var(--signal-ink, var(--signal)); }
 
 .calendar-page { min-width: 0; }
 .calendar-header { position: relative; min-height: 58px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: var(--space-4); margin-bottom: 8px; }
@@ -20,11 +12,9 @@
 .calendar-period-nav .icon-button { width: var(--control-h-sm); height: var(--control-h-sm); }
 .calendar-period-nav .button { min-height: var(--control-h-sm); padding: 0 var(--space-3); }
 .calendar-title { margin: 0; text-align: center; font-size: var(--text-xl); letter-spacing: -.035em; }
-.calendar-filter-wrap { position: relative; justify-self: end; }
+
 .calendar-filter-trigger.is-active { color: #fff; background: var(--orange-strong); border-color: var(--orange-strong); }
 .calendar-filter { position: absolute; z-index: 20; top: calc(100% + 10px); right: 0; width: min(360px, calc(100vw - 45px)); padding: var(--space-4); border: var(--border); border-top: 6px solid var(--orange); border-radius: var(--radius-lg); background: var(--paper); box-shadow: var(--shadow-pop); }
-.calendar-filter h2 { margin: 0 0 15px; font-size: var(--text-md); }
-.calendar-filter label { display: block; margin: 12px 0 6px; font-size: var(--text-sm); font-weight: 700; }
 .calendar-filter input { min-height: var(--control-h); }
 .calendar-filter__row { display: grid; grid-template-columns: 1fr auto; gap: var(--space-2); }
 
@@ -116,3 +106,58 @@
   .calendar-agenda-item { grid-template-columns: 1fr; gap: var(--space-2); }
   .calendar-agenda-item__time { grid-template-columns: auto auto; justify-content: start; gap: var(--space-2); }
 }
+
+/* Vista de semestre completo: señalética a la izquierda, cinco meses a la derecha */
+.semester-view { display: grid; grid-template-columns: minmax(300px, 5fr) 7fr; gap: var(--space-4); align-items: start; }
+.semester-legend { padding: var(--space-4); border: var(--border); border-top: 6px solid var(--orange); border-radius: var(--radius-lg); background: var(--paper); display: grid; gap: var(--space-4); }
+.semester-legend__columns { columns: 2; column-gap: var(--space-4); }
+.semester-legend section { break-inside: avoid; margin-bottom: var(--space-3); }
+.semester-legend h3 { margin: 0 0 var(--space-1); padding-bottom: var(--space-1); border-bottom: 2px solid var(--orange); font-size: var(--text-sm); }
+.semester-legend ul, .semester-panel ul { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--space-1); }
+.semester-legend li, .semester-panel li { display: flex; align-items: flex-start; gap: var(--space-2); font-size: var(--text-xs); line-height: 1.3; transition: opacity var(--transition); }
+.semester-legend li.is-dim { opacity: .3; }
+.semester-legend li .signal-icon, .semester-panel li .signal-icon { margin-top: 1px; color: var(--signal); }
+.next-period { padding: var(--space-3); border: 2px solid var(--orange); border-radius: var(--radius-sm); display: grid; gap: var(--space-2); }
+.next-period strong { color: var(--orange-ink); font-size: var(--text-sm); }
+.next-period dl { margin: 0; display: grid; gap: var(--space-1); }
+.next-period dl div { display: flex; justify-content: space-between; gap: var(--space-3); font-size: var(--text-xs); }
+.next-period dt { color: var(--muted); }
+.next-period dd { margin: 0; font-weight: 700; text-align: right; }
+
+.semester-months { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); align-items: start; }
+.month-card, .semester-panel { padding: var(--space-3) var(--space-4) var(--space-4); border: var(--border); border-top: 6px solid var(--orange); border-radius: var(--radius-lg); background: var(--paper); }
+.month-card h2, .semester-panel h2 { margin: 0 0 var(--space-2); font-size: var(--text-md); text-transform: uppercase; letter-spacing: .08em; }
+.semester-panel h2 { text-transform: none; letter-spacing: 0; }
+.semester-panel p { margin: 0; color: var(--muted); font-size: var(--text-sm); }
+.month-card__grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+.month-card__weekday { padding-bottom: var(--space-1); color: var(--muted); font-size: var(--text-xs); font-weight: 800; text-align: center; }
+.month-day { position: relative; aspect-ratio: 1; min-width: 0; padding: 0; border: 1px solid transparent; border-radius: var(--radius-sm); display: grid; place-items: center; color: var(--ink); background: transparent; font-size: var(--text-xs); font-weight: 700; transition: background var(--transition), border-color var(--transition), opacity var(--transition); }
+.month-day:hover { background: var(--orange-soft); border-color: var(--orange); }
+.month-day.is-dim { opacity: .35; }
+.month-day.is-selected { border-color: var(--ink); background: var(--orange-soft); }
+.month-day.is-today .month-day__number { text-decoration: underline; text-decoration-color: var(--orange); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.month-day__shape { position: absolute; inset: 0; display: grid; place-items: center; color: var(--signal); pointer-events: none; }
+.month-day__shape .signal-icon { width: 90%; height: 90%; color: var(--signal); }
+.month-day__number { position: relative; line-height: 1; }
+.month-day.has-event .month-day__shape.is-solid + .month-day__number { color: var(--signal-text); }
+.month-day__extra { position: absolute; bottom: 1px; display: flex; gap: 2px; }
+.month-day__extra i { width: 5px; height: 5px; border-radius: 50%; }
+
+/* Filtro por tipo de fecha */
+.calendar-filter-wrap { position: relative; justify-self: end; display: flex; align-items: center; justify-content: flex-end; gap: var(--space-1); }
+.calendar-filter-trigger { max-width: 260px; }
+.calendar-filter-trigger span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.calendar-filter-trigger.is-active { color: #fff; background: var(--orange-strong); border-color: var(--orange-strong); }
+.calendar-filter { display: grid; gap: var(--space-4); }
+.calendar-filter__combo { display: grid; gap: var(--space-1); }
+.calendar-filter .field { margin: 0; }
+.calendar-filter__list { margin: 0; padding: var(--space-1); max-height: 260px; overflow-y: auto; border: 1px solid var(--control-border); border-radius: var(--radius-sm); list-style: none; background: var(--paper); }
+.calendar-filter__list li { padding: var(--space-2); border-radius: 6px; display: flex; justify-content: space-between; align-items: center; gap: var(--space-2); font-size: var(--text-sm); cursor: pointer; }
+.calendar-filter__list li.is-group { font-weight: 700; }
+.calendar-filter__list li.is-highlighted { background: var(--orange-soft); }
+.calendar-filter__list li[aria-selected="true"] { box-shadow: inset 3px 0 0 var(--orange); }
+.calendar-filter__list small { color: var(--muted); font-size: var(--text-xs); font-weight: 500; }
+.calendar-filter__empty { color: var(--muted); cursor: default !important; }
+
+@media (max-width: 1180px) { .semester-view { grid-template-columns: 1fr; } .semester-legend { order: 2; } }
+@media (max-width: 640px) { .semester-months { grid-template-columns: 1fr; } .semester-legend__columns { columns: 1; } }

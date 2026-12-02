@@ -48,16 +48,6 @@
   --danger: #b3261e;           /* mensajes de error, 6.5:1 sobre blanco */
   --danger-soft: #fdeceb;
 
-  /* Señalética del calendario: color de marca y versión oscura para íconos sobre blanco */
-  --signal-course-adjustment: #4cbff5;   --signal-course-adjustment-ink: #1b82b8;
-  --signal-semester-start: #7fc560;      --signal-semester-start-ink: #3f8a2b;
-  --signal-first-evaluation: #9bcae4;    --signal-first-evaluation-ink: #3f84ad;
-  --signal-registration-payment: #5aab57; --signal-registration-payment-ink: #3a8738;
-  --signal-tuition-payment: #f6d552;     --signal-tuition-payment-ink: #9a7a00;
-  --signal-holiday: #c43553;             --signal-holiday-ink: #c43553;
-  --signal-service-social: #a73572;      --signal-service-social-ink: #a73572;
-  --signal-second-evaluation: #58a653;   --signal-second-evaluation-ink: #357f33;
-
   /* Escala de texto: solo cinco tamaños para todo el sitio */
   --text-xs: .68rem;   /* etiquetas, notas, datos secundarios */
   --text-sm: .78rem;   /* controles compactos, texto de apoyo */

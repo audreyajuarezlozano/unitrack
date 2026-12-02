@@ -1,25 +1,26 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { createDemoEvents } from '../data'
+import type { CSSProperties } from 'react'
+import { buildOfficialEvents, SEMESTER_TITLE } from '../calendar/official2026'
+import { findFilter } from '../calendar/filters'
+import { inkOn, isSignalId, SIGNALS } from '../calendar/signals'
 import { addDays, addMonths, formatLongDate, parseDateKey, startOfWeek, toDateKey } from '../lib/dates'
 import type { UniversityEvent } from '../types'
 import Icon from './Icon'
+import CalendarFilter from './CalendarFilter'
+import SemesterCalendar from './SemesterCalendar'
 import SignalIcon from './SignalIcon'
 
-type CalendarView = 'mes' | 'semana' | 'dia'
-type CalendarSignal = NonNullable<UniversityEvent['signal']>
+type CalendarView = 'semestre' | 'mes' | 'semana' | 'dia'
 
 const WEEKDAYS_SHORT = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom']
 
-const SIGNAL_META: Record<CalendarSignal, { label: string; icon: 'circle' | 'diamond' | 'triangle' | 'striped' | 'hexagon' }> = {
-  'course-adjustment': { label: 'Ajuste en selección de cursos', icon: 'circle' },
-  'semester-start': { label: 'Inicio del semestre', icon: 'circle' },
-  'first-evaluation': { label: 'Primera evaluación parcial', icon: 'triangle' },
-  'registration-payment': { label: 'Límite de pago de inscripción', icon: 'diamond' },
-  'tuition-payment': { label: 'Límite de pago de colegiatura', icon: 'diamond' },
-  holiday: { label: 'Asueto', icon: 'striped' },
-  'service-social': { label: 'Pláticas de servicio social', icon: 'hexagon' },
-  'second-evaluation': { label: 'Segunda evaluación parcial', icon: 'triangle' },
+/** Colores del evento: se pasan como variables CSS para que cada tipo tenga el suyo. */
+const signalStyle = (signal?: string) => {
+  const def = isSignalId(signal) ? SIGNALS[signal] : SIGNALS['course-adjustment']
+  return { '--signal': def.color, '--signal-ink': def.color, '--signal-text': inkOn(def.color) } as CSSProperties
 }
+const signalMeta = (signal?: string) => (isSignalId(signal) ? SIGNALS[signal] : SIGNALS['course-adjustment'])
+const timeLabel = (event: UniversityEvent) => (event.start === '00:00' && event.end === '23:59' ? 'Todo el día' : event.start)
 
 export default function Calendar() {
   const initialToday = useMemo(() => {
@@ -27,13 +28,11 @@ export default function Calendar() {
     date.setHours(0, 0, 0, 0)
     return date
   }, [])
-  const events = useMemo(() => createDemoEvents(initialToday), [initialToday])
-  const [view, setView] = useState<CalendarView>('mes')
+  const events = useMemo(() => buildOfficialEvents(), [])
+  const [view, setView] = useState<CalendarView>('semestre')
   const [activeDate, setActiveDate] = useState(initialToday)
-  const [filterOpen, setFilterOpen] = useState(false)
-  const [filterText, setFilterText] = useState('')
-  const [filterDate, setFilterDate] = useState('')
-  const [filterError, setFilterError] = useState('')
+  const [typeFilter, setTypeFilter] = useState('')
+  const [selectedDay, setSelectedDay] = useState<string | null>(null)
   const [selectedEvent, setSelectedEvent] = useState<UniversityEvent | null>(null)
   const closeEventButtonRef = useRef<HTMLButtonElement>(null)
 
@@ -59,8 +58,13 @@ export default function Calendar() {
     return Array.from({ length: 7 }, (_, index) => addDays(first, index))
   }, [activeDate])
 
-  const visibleEvents = useMemo(() => {
-    if (filterDate) return events.filter((event) => event.date === filterDate)
+  const filterSignals = useMemo(() => {
+    const option = findFilter(typeFilter)
+    return option ? new Set<string>(option.signals) : null
+  }, [typeFilter])
+
+  const periodEvents = useMemo(() => {
+    if (view === 'semestre') return events
 
     if (view === 'mes') {
       return events.filter((event) => {
@@ -79,9 +83,12 @@ export default function Calendar() {
     }
 
     return events.filter((event) => event.date === toDateKey(activeDate))
-  }, [activeDate, events, filterDate, view])
+  }, [activeDate, events, view])
+
+  const visibleEvents = useMemo(() => (filterSignals ? periodEvents.filter((event) => filterSignals.has(event.signal ?? '')) : periodEvents), [periodEvents, filterSignals])
 
   const title = useMemo(() => {
+    if (view === 'semestre') return SEMESTER_TITLE
     if (view === 'mes') {
       const month = new Intl.DateTimeFormat('es-MX', { month: 'long', year: 'numeric' }).format(activeDate)
       return month.charAt(0).toUpperCase() + month.slice(1)
@@ -107,14 +114,7 @@ export default function Calendar() {
       .sort((a, b) => a.start.localeCompare(b.start))
   }
 
-  const clearFilter = () => {
-    setFilterText('')
-    setFilterDate('')
-    setFilterError('')
-  }
-
   const movePeriod = (direction: -1 | 1) => {
-    clearFilter()
     setActiveDate((current) => {
       if (view === 'mes') return addMonths(current, direction)
       if (view === 'semana') return addDays(current, direction * 7)
@@ -123,43 +123,29 @@ export default function Calendar() {
   }
 
   const goToToday = () => {
-    clearFilter()
     setActiveDate(initialToday)
   }
 
-  const applyFilter = (value = filterText) => {
-    const normalized = value.trim()
-    const parsed = parseDateKey(normalized)
-    if (!parsed) {
-      setFilterError('Escribe una fecha válida con el formato AAAA-MM-DD.')
-      return
-    }
-    setFilterText(normalized)
-    setFilterDate(normalized)
-    setFilterError('')
+  const jumpToDate = (value: string) => {
+    const parsed = parseDateKey(value)
+    if (!parsed) return
     setActiveDate(parsed)
-  }
-
-  const chooseDate = (value: string) => {
-    setFilterText(value)
-    if (value) applyFilter(value)
-    else clearFilter()
+    if (view === 'semestre') setSelectedDay(value)
   }
 
   const renderEventButton = (event: UniversityEvent, compact = false) => {
-    const signalName = event.signal ?? 'course-adjustment'
-    const signal = SIGNAL_META[signalName]
+    const signal = signalMeta(event.signal)
     return (
       <button
         className={`calendar-event${compact ? ' calendar-event--compact' : ''}`}
-        data-signal={signalName}
+        style={signalStyle(event.signal)}
         key={event.id}
         type="button"
         onClick={() => setSelectedEvent(event)}
-        aria-label={`${event.title}, ${event.start} a ${event.end}`}
+        aria-label={`${event.title}, ${timeLabel(event)}`}
       >
-        <SignalIcon name={signal.icon} />
-        <span className="calendar-event__time">{event.start}</span>
+        <SignalIcon name={signal.shape} />
+        <span className="calendar-event__time">{timeLabel(event) === 'Todo el día' ? '' : event.start}</span>
         <span className="calendar-event__title">{event.title}</span>
       </button>
     )
@@ -172,13 +158,14 @@ export default function Calendar() {
           <label className="calendar-view-select">
             <span className="sr-only">Vista del calendario</span>
             <select value={view} onChange={(event) => setView(event.target.value as CalendarView)}>
+              <option value="semestre">Semestre</option>
               <option value="mes">Mes</option>
               <option value="semana">Semana</option>
               <option value="dia">Día</option>
             </select>
           </label>
 
-          <div className="calendar-period-nav" aria-label="Navegar por periodos">
+          {view !== 'semestre' && <div className="calendar-period-nav" aria-label="Navegar por periodos">
             <button type="button" className="icon-button" onClick={() => movePeriod(-1)} aria-label="Periodo anterior">
               <Icon name="chevron-left" />
             </button>
@@ -188,77 +175,27 @@ export default function Calendar() {
             <button type="button" className="icon-button" onClick={() => movePeriod(1)} aria-label="Periodo siguiente">
               <Icon name="chevron-right" />
             </button>
-          </div>
+          </div>}
         </div>
 
         <h1 id="calendar-title" className="calendar-title">{title}</h1>
 
-        <div className="calendar-filter-wrap">
-          <button
-            type="button"
-            className={`icon-button calendar-filter-trigger${filterDate ? ' is-active' : ''}`}
-            aria-label="Filtrar calendario por fecha"
-            aria-expanded={filterOpen}
-            aria-controls="calendar-filter"
-            onClick={() => setFilterOpen((current) => !current)}
-          >
-            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none">
-              <path d="M4 5h16l-6.3 7.1v5.4l-3.4 1.7v-7.1L4 5Z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
-            </svg>
-          </button>
-
-          {filterOpen && (
-            <div className="calendar-filter" id="calendar-filter">
-              <h2>Ir a una fecha</h2>
-              <label htmlFor="calendar-filter-text">Fecha (AAAA-MM-DD)</label>
-              <div className="calendar-filter__row">
-                <input
-                  id="calendar-filter-text"
-                  type="text"
-                  inputMode="numeric"
-                  placeholder="2026-11-11"
-                  value={filterText}
-                  aria-describedby={filterError ? 'calendar-filter-error' : undefined}
-                  aria-invalid={Boolean(filterError)}
-                  onChange={(event) => {
-                    setFilterText(event.target.value)
-                    setFilterError('')
-                  }}
-                  onKeyDown={(event) => {
-                    if (event.key === 'Enter') applyFilter()
-                  }}
-                />
-                <button type="button" className="button button--primary" onClick={() => applyFilter()}>
-                  Aplicar
-                </button>
-              </div>
-              <label htmlFor="calendar-filter-picker">O elige en el selector</label>
-              <input
-                id="calendar-filter-picker"
-                type="date"
-                value={filterText}
-                onChange={(event) => chooseDate(event.target.value)}
-              />
-              {filterError && <p className="field-error" id="calendar-filter-error" role="alert">{filterError}</p>}
-              {filterDate && (
-                <button type="button" className="text-button" onClick={clearFilter}>
-                  Quitar filtro
-                </button>
-              )}
-            </div>
-          )}
-        </div>
+        <CalendarFilter value={typeFilter} onChange={setTypeFilter} onJumpToDate={jumpToDate} />
       </header>
 
 
-      <div className="calendar-legend" aria-label="Categorías del calendario">
-        {[...new Set(events.map((event) => event.signal).filter((signal): signal is CalendarSignal => Boolean(signal)))].map((signal) => (
-          <span className="calendar-legend__item" data-signal={signal} key={signal}>
-            <SignalIcon name={SIGNAL_META[signal].icon} />
-            {SIGNAL_META[signal].label}
-          </span>
-        ))}
-      </div>
+      {view !== 'semestre' && (
+        <div className="calendar-legend" aria-label="Tipos de evento en este periodo">
+          {[...new Set(visibleEvents.map((event) => event.signal))].map((signal) => (
+            <span className="calendar-legend__item" style={signalStyle(signal)} key={signal}>
+              <SignalIcon name={signalMeta(signal).shape} />
+              {signalMeta(signal).label}
+            </span>
+          ))}
+        </div>
+      )}
+
+      {view === 'semestre' && <SemesterCalendar events={events} today={initialToday} highlight={filterSignals} selected={selectedDay} onSelect={setSelectedDay} />}
 
       {view === 'mes' && (
         <div className="calendar-month" role="grid" aria-label={`Calendario de ${title}`}>
@@ -325,15 +262,15 @@ export default function Calendar() {
                 .slice()
                 .sort((a, b) => a.start.localeCompare(b.start))
                 .map((event) => (
-                  <article className="calendar-agenda-item" data-signal={event.signal ?? 'course-adjustment'} key={event.id}>
+                  <article className="calendar-agenda-item" style={signalStyle(event.signal)} key={event.id}>
                     <div className="calendar-agenda-item__time">
-                      <strong>{event.start}</strong>
-                      <span>{event.end}</span>
+                      <strong>{timeLabel(event)}</strong>
+                      {timeLabel(event) !== 'Todo el día' && <span>{event.end}</span>}
                     </div>
                     <button type="button" onClick={() => setSelectedEvent(event)}>
                       <span className="calendar-agenda-item__category">
-                        <SignalIcon name={SIGNAL_META[event.signal ?? 'course-adjustment'].icon} />
-                        {SIGNAL_META[event.signal ?? 'course-adjustment'].label}
+                        <SignalIcon name={signalMeta(event.signal).shape} />
+                        {signalMeta(event.signal).group}
                       </span>
                       <strong>{event.title}</strong>
                       <span>{event.location}</span>
@@ -351,7 +288,7 @@ export default function Calendar() {
         </div>
       )}
 
-      {view !== 'dia' && visibleEvents.length === 0 && (
+      {view !== 'dia' && view !== 'semestre' && visibleEvents.length === 0 && (
         <div className="calendar-empty calendar-empty--inline" role="status">
           <span aria-hidden="true">📅</span>
           <div>
@@ -379,14 +316,14 @@ export default function Calendar() {
             >
               <Icon name="close" />
             </button>
-            <span className="event-category-badge" data-signal={selectedEvent.signal ?? 'course-adjustment'}>
-              <SignalIcon name={SIGNAL_META[selectedEvent.signal ?? 'course-adjustment'].icon} />
-              {SIGNAL_META[selectedEvent.signal ?? 'course-adjustment'].label}
+            <span className="event-category-badge" style={signalStyle(selectedEvent.signal)}>
+              <SignalIcon name={signalMeta(selectedEvent.signal).shape} />
+              {signalMeta(selectedEvent.signal).group}
             </span>
             <h2 id="calendar-event-title">{selectedEvent.title}</h2>
             <dl className="event-details">
               <div><dt>Fecha</dt><dd>{formatLongDate(parseDateKey(selectedEvent.date)!)}</dd></div>
-              <div><dt>Horario</dt><dd>{selectedEvent.start} - {selectedEvent.end}</dd></div>
+              <div><dt>Horario</dt><dd>{timeLabel(selectedEvent) === 'Todo el día' ? 'Todo el día' : `${selectedEvent.start} - ${selectedEvent.end}`}</dd></div>
               <div><dt>Lugar</dt><dd>{selectedEvent.location}</dd></div>
             </dl>
             <p>{selectedEvent.description}</p>
