@@ -1,5 +1,5 @@
 interface IconProps {
-  name: 'plan' | 'progress' | 'calendar' | 'finance' | 'help' | 'user' | 'logout' | 'close' | 'menu' | 'arrow-left' | 'save' | 'undo' | 'chevron' | 'chevron-left' | 'chevron-right' | 'info' | 'eye' | 'eye-off' | 'sidebar' | 'alert' | 'check' | 'edit'
+  name: 'plan' | 'progress' | 'calendar' | 'finance' | 'help' | 'user' | 'logout' | 'close' | 'menu' | 'arrow-left' | 'save' | 'undo' | 'chevron' | 'chevron-left' | 'chevron-right' | 'info' | 'eye' | 'eye-off' | 'sidebar' | 'alert' | 'check' | 'edit' | 'chevron-up'
   size?: number
 }
 
@@ -17,6 +17,7 @@ const paths: Record<IconProps['name'], React.ReactNode> = {
   save: <><path d="M5 3h12l3 3v15H4V4a1 1 0 0 1 1-1Z"/><path d="M8 3v6h8V3M8 21v-8h8v8"/></>,
   undo: <><path d="M9 7 4 12l5 5"/><path d="M20 17a7 7 0 0 0-7-7H4"/></>,
   chevron: <path d="m8 10 4 4 4-4"/>,
+  'chevron-up': <path d="m8 14 4-4 4 4"/>,
   'chevron-left': <path d="m14 6-6 6 6 6"/>,
   'chevron-right': <path d="m10 6 6 6-6 6"/>,
   eye: <><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></>,

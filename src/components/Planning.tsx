@@ -1,11 +1,14 @@
 import { useEffect, useState } from 'react'
-import type { DragEvent } from 'react'
-import { BLOCK_LABELS, canPlaceIn, courseKind, englishCount, ENGLISH_REQUIRED, hasEnglishVersion, KIND_LABELS, KINDS_BY_BLOCK, canSetStatus, displayName, dependentsOf, ELECTIVE_CATALOG, formatCredits, MAX_SEMESTER, prerequisitesOf, STATUS_LABELS, unmetPrerequisites } from '../plan'
+import type { CSSProperties, DragEvent } from 'react'
+import { BLOCK_LABELS, canPlaceIn, courseKind, semesterCount, englishCount, ENGLISH_REQUIRED, hasEnglishVersion, KIND_LABELS, KINDS_BY_BLOCK, canSetStatus, displayName, dependentsOf, ELECTIVE_CATALOG, formatCredits, MAX_SEMESTER, MIN_SEMESTERS, prerequisitesOf, STATUS_LABELS, unmetPrerequisites } from '../plan'
 import type { Block, Course, CourseStatus, ElectiveKind } from '../types'
 import type { CourseKind } from '../plan'
 import Icon from './Icon'
 
 export interface PlanningProps {
+  /** Semestres que el alumno agregó al plan (guardados aparte, aunque estén vacíos). */
+  minSemesters: number
+  onMinSemestersChange: (length: number) => void
   courses: Course[]
   onCoursesChange: (courses: Course[]) => void
   onViewProgress: () => void
@@ -35,9 +38,8 @@ const ELECTIVE_TAGS: Record<ElectiveKind, string> = {
 }
 
 const STATUSES: CourseStatus[] = ['pendiente', 'en-curso', 'cursada']
-const SEMESTERS = Array.from({ length: MAX_SEMESTER }, (_, index) => index + 1)
 
-export function Planning({ courses, onCoursesChange, onViewProgress, onSave, onRevert, isDirty, hasSaved, saving, reverting }: PlanningProps) {
+export function Planning({ minSemesters, onMinSemestersChange, courses, onCoursesChange, onViewProgress, onSave, onRevert, isDirty, hasSaved, saving, reverting }: PlanningProps) {
   const [view, setView] = useState<View>('detalle')
   const [hoverId, setHoverId] = useState<string | null>(null)
   const [filter, setFilter] = useState<Filter>('todas')
@@ -46,6 +48,7 @@ export function Planning({ courses, onCoursesChange, onViewProgress, onSave, onR
   const [notice, setNotice] = useState('')
   const [draggingId, setDraggingId] = useState<string | null>(null)
   const [dropSemester, setDropSemester] = useState<number | null>(null)
+  const [over, setOver] = useState<{ id: string; after: boolean } | null>(null)
 
   useEffect(() => {
     if (!notice) return
@@ -79,6 +82,9 @@ export function Planning({ courses, onCoursesChange, onViewProgress, onSave, onR
 
   const isVisible = (course: Course) => (filter === 'todas' || course.block === filter) && (kind === 'todas' || courseKind(course) === kind) && !(hideDone && course.status === 'cursada')
   const english = englishCount(courses)
+  const count = Math.max(semesterCount(courses), minSemesters)
+  const semesters = Array.from({ length: count }, (_, index) => index + 1)
+  const lastIsEmpty = !courses.some((course) => course.plannedSemester === count)
   const chooseFilter = (next: Filter) => { setFilter(next); setKind('todas') }
 
   const onDragStart = (event: DragEvent, course: Course) => {
@@ -89,12 +95,74 @@ export function Planning({ courses, onCoursesChange, onViewProgress, onSave, onR
   const endDrag = () => {
     setDraggingId(null)
     setDropSemester(null)
+    setOver(null)
   }
+
+  /** Coloca una materia en un semestre y en una posición: justo antes de `beforeId`, o al final si no hay. */
+  const reorder = (id: string, semester: number, beforeId: string | null) => {
+    const course = courses.find((item) => item.id === id)
+    if (!course) return
+    if (course.plannedSemester !== semester) {
+      const verdict = canPlaceIn(course, semester, courses)
+      if (!verdict.ok) {
+        setNotice(`${displayName(course)}: ${verdict.reason}`)
+        return
+      }
+    }
+    setNotice('')
+    const rest = courses.filter((item) => item.id !== id)
+    const moved = { ...course, plannedSemester: semester }
+    let index = beforeId ? rest.findIndex((item) => item.id === beforeId) : -1
+    if (index < 0) {
+      const last = rest.reduce((found, item, position) => (item.plannedSemester === semester ? position : found), -1)
+      index = last < 0 ? rest.length : last + 1
+    }
+    rest.splice(index, 0, moved)
+    onCoursesChange(rest)
+  }
+
+  /** Sube o baja una materia dentro de su semestre, intercambiándola con la vecina que se ve en pantalla. */
+  const moveVertical = (course: Course, direction: -1 | 1, visible: Course[]) => {
+    const neighbor = visible[visible.findIndex((item) => item.id === course.id) + direction]
+    if (!neighbor) return
+    const next = [...courses]
+    const a = next.findIndex((item) => item.id === course.id)
+    const b = next.findIndex((item) => item.id === neighbor.id)
+    ;[next[a], next[b]] = [next[b], next[a]]
+    onCoursesChange(next)
+  }
+
+  /** Arrastrar sobre otra materia: la línea naranja marca si se coloca antes o después. */
+  const cardDrag = (target: Course) => ({
+    onDragOver: (event: DragEvent) => {
+      if (!draggingId || draggingId === target.id) return
+      event.preventDefault()
+      event.stopPropagation()
+      const box = event.currentTarget.getBoundingClientRect()
+      setOver({ id: target.id, after: event.clientY > box.top + box.height / 2 })
+      setDropSemester(target.plannedSemester)
+    },
+    onDrop: (event: DragEvent) => {
+      event.preventDefault()
+      event.stopPropagation()
+      const id = event.dataTransfer.getData('text/plain') || draggingId
+      const after = over?.id === target.id && over.after
+      endDrag()
+      if (!id || id === target.id) return
+      let beforeId: string | null = target.id
+      if (after) {
+        const position = courses.findIndex((item) => item.id === target.id)
+        beforeId = courses.find((item, index) => index > position && item.plannedSemester === target.plannedSemester && item.id !== id)?.id ?? null
+      }
+      reorder(id, target.plannedSemester, beforeId)
+    },
+  })
+  const dropClass = (course: Course) => (over?.id === course.id ? (over.after ? ' is-drop-after' : ' is-drop-before') : '')
   const onDrop = (event: DragEvent, semester: number) => {
     event.preventDefault()
-    const course = courses.find((item) => item.id === (event.dataTransfer.getData('text/plain') || draggingId))
+    const id = event.dataTransfer.getData('text/plain') || draggingId
     endDrag()
-    if (course) moveTo(course, semester)
+    if (id) reorder(id, semester, null)
   }
 
   if (courses.length === 0) {
@@ -152,8 +220,8 @@ export function Planning({ courses, onCoursesChange, onViewProgress, onSave, onR
         </div>
       )}
 
-      <div className={`semester-board${view === 'completa' ? ' semester-board--overview' : ''}`} data-tutorial="course-planner">
-        {SEMESTERS.map((semester) => {
+      <div className={`semester-board${view === 'completa' ? ' semester-board--overview' : ''}`} style={{ '--semesters': count } as CSSProperties} data-tutorial="course-planner">
+        {semesters.map((semester) => {
           const inSemester = courses.filter((course) => course.plannedSemester === semester)
           const shown = inSemester.filter(isVisible)
           const credits = inSemester.reduce((sum, course) => sum + course.credits, 0)
@@ -171,7 +239,7 @@ export function Planning({ courses, onCoursesChange, onViewProgress, onSave, onR
                 <span>{formatCredits(credits)} cr.</span>
               </header>
               <div className="course-list">
-                {shown.map((course) => {
+                {shown.map((course, shownIndex) => {
                   const requirements = prerequisitesOf(course, courses)
                   const unmet = unmetPrerequisites(course, courses)
                   const previous = canPlaceIn(course, semester - 1, courses)
@@ -180,9 +248,10 @@ export function Planning({ courses, onCoursesChange, onViewProgress, onSave, onR
                     const related = hoverId && (hoverId === course.id || prerequisitesOf(course, courses).some((item) => item.id === hoverId) || dependentsOf(course, courses).some((item) => item.id === hoverId))
                     return (
                       <article
-                        className={`mini-card mini-card--${course.block} mini-card--${course.status}${related ? ' is-related' : ''}${hoverId && !related ? ' is-dim' : ''}${draggingId === course.id ? ' is-dragging' : ''}`}
+                        className={`mini-card mini-card--${course.block} mini-card--${course.status}${related ? ' is-related' : ''}${hoverId && !related ? ' is-dim' : ''}${draggingId === course.id ? ' is-dragging' : ''}${dropClass(course)}`}
                         key={course.id}
                         draggable
+                        {...cardDrag(course)}
                         title={`${displayName(course)}${course.english ? ' (en inglés)' : ''} · ${formatCredits(course.credits)} cr. · ${STATUS_LABELS[course.status]}${requirements.length ? ` · Requiere: ${requirements.map(displayName).join(', ')}` : ''}`}
                         onMouseEnter={() => setHoverId(course.id)}
                         onMouseLeave={() => setHoverId(null)}
@@ -196,9 +265,10 @@ export function Planning({ courses, onCoursesChange, onViewProgress, onSave, onR
                   }
                   return (
                     <article
-                      className={`course-card course-card--${course.block}${course.elective ? ' course-card--elective' : ''}${course.status === 'cursada' ? ' is-done' : ''}${draggingId === course.id ? ' is-dragging' : ''}`}
+                      className={`course-card course-card--${course.block}${course.elective ? ' course-card--elective' : ''}${course.status === 'cursada' ? ' is-done' : ''}${draggingId === course.id ? ' is-dragging' : ''}${dropClass(course)}`}
                       key={course.id}
                       draggable
+                      {...cardDrag(course)}
                       onDragStart={(event) => onDragStart(event, course)}
                       onDragEnd={endDrag}
                     >
@@ -255,7 +325,8 @@ export function Planning({ courses, onCoursesChange, onViewProgress, onSave, onR
 
                       <div className="course-card__move">
                         <button type="button" className="icon-button" aria-label={`Mover a semestre ${semester - 1}`} aria-disabled={!previous.ok} title={previous.ok ? `Semestre ${semester - 1}` : previous.reason} onClick={() => moveTo(course, semester - 1)}><Icon name="chevron-left" size={16} /></button>
-                        <span>Mover</span>
+                        <button type="button" className="icon-button" aria-label="Subir en el semestre" aria-disabled={shownIndex === 0} title="Subir" onClick={() => moveVertical(course, -1, shown)}><Icon name="chevron-up" size={16} /></button>
+                        <button type="button" className="icon-button" aria-label="Bajar en el semestre" aria-disabled={shownIndex === shown.length - 1} title="Bajar" onClick={() => moveVertical(course, 1, shown)}><Icon name="chevron" size={16} /></button>
                         <button type="button" className="icon-button" aria-label={`Mover a semestre ${semester + 1}`} aria-disabled={!next.ok} title={next.ok ? `Semestre ${semester + 1}` : next.reason} onClick={() => moveTo(course, semester + 1)}><Icon name="chevron-right" size={16} /></button>
                       </div>
                     </article>
@@ -266,6 +337,12 @@ export function Planning({ courses, onCoursesChange, onViewProgress, onSave, onR
             </section>
           )
         })}
+      </div>
+
+      <div className="planning-add">
+        <button className="button button--secondary" type="button" disabled={count >= MAX_SEMESTER} onClick={() => onMinSemestersChange(count + 1)}>+ Agregar semestre</button>
+        {count > MIN_SEMESTERS && lastIsEmpty && <button className="button button--secondary" type="button" onClick={() => onMinSemestersChange(count - 1)}>Quitar el semestre {count}</button>}
+        {count > MIN_SEMESTERS && <span className="planning-add__note">Tu plan tiene {count} semestres.</span>}
       </div>
 
       <div className="planning-actions" data-tutorial="planning-actions">

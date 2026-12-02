@@ -1,7 +1,6 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import type { FormEvent } from 'react'
 import { SCHOLARSHIP_OPTIONS } from '../data'
-import { MAX_SEMESTER } from '../plan'
 import type { SessionUser } from '../types'
 import Icon from './Icon'
 
@@ -15,15 +14,16 @@ export interface ProfileChanges {
 
 interface ProfileModalProps {
   user: SessionUser
+  /** Cuántos semestres tiene el plan del alumno (puede pasar de 8). */
+  maxSemester: number
   onClose: () => void
   onSave: (changes: ProfileChanges) => void
 }
 
 const NO_SCHOLARSHIP = SCHOLARSHIP_OPTIONS[0]
-const SEMESTERS = Array.from({ length: MAX_SEMESTER }, (_, index) => index + 1)
 
 /** Valores iniciales: lo guardado por semestre; si no hay nada, el semestre actual y los siguientes usan la beca vigente. */
-function initialPercents(user: SessionUser): Record<number, string> {
+function initialPercents(user: SessionUser, SEMESTERS: number[]): Record<number, string> {
   const result: Record<number, string> = {}
   for (const semester of SEMESTERS) {
     const saved = user.scholarshipBySemester?.[semester]
@@ -33,11 +33,12 @@ function initialPercents(user: SessionUser): Record<number, string> {
   return result
 }
 
-export default function ProfileModal({ user, onClose, onSave }: ProfileModalProps) {
+export default function ProfileModal({ user, maxSemester, onClose, onSave }: ProfileModalProps) {
+  const SEMESTERS = useMemo(() => Array.from({ length: Math.max(maxSemester, user.semester) }, (_, index) => index + 1), [maxSemester, user.semester])
   const [name, setName] = useState(user.name)
   const [semester, setSemester] = useState(user.semester)
   const [scholarship, setScholarship] = useState(user.scholarship)
-  const [percents, setPercents] = useState(() => initialPercents(user))
+  const [percents, setPercents] = useState(() => initialPercents(user, SEMESTERS))
   const [errors, setErrors] = useState<Record<string, string>>({})
 
   const hasScholarship = scholarship !== NO_SCHOLARSHIP
@@ -124,7 +125,7 @@ export default function ProfileModal({ user, onClose, onSave }: ProfileModalProp
               </label>
             ))}
           </div>
-          {hasScholarship && semester < MAX_SEMESTER && (
+          {hasScholarship && semester < SEMESTERS.length && (
             <button className="button button--secondary profile-repeat" type="button" onClick={repeatCurrent}>Repetir el % actual en los semestres siguientes</button>
           )}
         </fieldset>

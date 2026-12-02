@@ -2,7 +2,15 @@
 import type { Block, Course, CourseStatus } from '../types'
 import { ELECTIVE_NAMES, ENGLISH_ELECTIVES, ENGLISH_FIXED } from './courses'
 
-export const MAX_SEMESTER = 8
+/** El plan empieza con 8 semestres; el alumno puede agregar más (hasta MAX_SEMESTER) si va con retraso. */
+export const MIN_SEMESTERS = 8
+export const MAX_SEMESTER = 16
+
+/** Cuántas columnas necesita el plan: 8 como mínimo, o más si hay materias planeadas después. */
+export const semesterCount = (courses: Course[]) => Math.max(MIN_SEMESTERS, ...courses.map((course) => course.plannedSemester))
+
+/** Último semestre en que todavía queda algo por cursar (0 si ya terminó). */
+export const lastPendingSemester = (courses: Course[]) => Math.max(0, ...courses.filter((course) => course.status !== 'cursada').map((course) => course.plannedSemester))
 
 export const BLOCK_LABELS: Record<Block, string> = {
   profesional: 'Profesional',

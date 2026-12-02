@@ -9,17 +9,18 @@ interface FinanceProps {
   semester: number
   scholarshipBySemester?: Record<string, number>
   courses: Course[]
+  maxSemester: number
 }
 
 const money = new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN', maximumFractionDigits: 0 })
 
-export default function Finance({ scholarship, scholarshipPercent, semester, scholarshipBySemester, courses }: FinanceProps) {
+export default function Finance({ scholarship, scholarshipPercent, semester, scholarshipBySemester, courses, maxSemester }: FinanceProps) {
   const [credits, setCredits] = useState(() => creditsInSemester(courses, semester))
   const [installments, setInstallments] = useState(5)
   const [discountPercent, setDiscountPercent] = useState(scholarshipPercent)
   const [projected, setProjected] = useState(semester)
   const pricePerCredit = 2000
-  const projectedSemesters = Array.from({ length: 8 }, (_, index) => index + 1)
+  const projectedSemesters = Array.from({ length: Math.max(maxSemester, semester) }, (_, index) => index + 1)
   const chooseSemester = (value: number) => {
     setProjected(value)
     setCredits(creditsInSemester(courses, value))

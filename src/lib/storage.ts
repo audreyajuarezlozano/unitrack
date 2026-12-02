@@ -109,16 +109,29 @@ export function loadSavedPlan(userId: string, career: string): Course[] | null {
   const base = buildPlan(career)
   if (!Array.isArray(entries) || !base) return null
   const saved = new Map(entries.map((entry) => [entry.id, entry]))
-  return base.map((course) => {
+  const position = new Map(entries.map((entry, index) => [entry.id, index]))
+  const merged = base.map((course) => {
     const entry = saved.get(course.id)
     return entry ? { ...course, plannedSemester: entry.plannedSemester, status: entry.status, choice: entry.choice, english: entry.english, credits: course.elective === 'minor' && entry.credits ? entry.credits : course.credits } : course
   })
+  // El orden guardado (arriba/abajo dentro de cada semestre) se respeta; lo que no estaba guardado queda al final.
+  return merged.map((course, index) => ({ course, key: position.get(course.id) ?? entries.length + index })).sort((x, y) => x.key - y.key).map((item) => item.course)
 }
 
 /** Solo se guarda lo que el alumno puede cambiar; así el plan oficial se puede corregir sin perder su avance. */
 export function savePlan(userId: string, plan: Course[]): void {
   const entries: PlanEntry[] = plan.map(({ id, plannedSemester, status, choice, credits, elective, english }) => ({ id, plannedSemester, status, ...(choice ? { choice } : {}), ...(english ? { english } : {}), ...(elective === 'minor' ? { credits } : {}) }))
   writeJson(`${PLAN_PREFIX}${userId}`, entries)
+}
+
+/** Semestres que el alumno agregó al plan (aunque estén vacíos todavía). */
+export function getPlanLength(userId: string): number {
+  const value = readJson<number>(`unitrack:plan-length:v1:${userId}`, 0)
+  return Number.isFinite(value) ? value : 0
+}
+
+export function setPlanLength(userId: string, length: number): void {
+  writeJson(`unitrack:plan-length:v1:${userId}`, length)
 }
 
 export function getTutorialHidden(userId: string): boolean {

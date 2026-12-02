@@ -48,12 +48,12 @@
 .status-switch__option[aria-disabled="true"]:hover, .course-card__move .icon-button[aria-disabled="true"]:hover { background: var(--surface-soft); border-color: var(--control-border); }
 
 .course-card__move { display: flex; justify-content: space-between; align-items: center; gap: var(--space-2); color: var(--muted); font-size: var(--text-xs); font-weight: 700; }
-.course-card__move .icon-button { width: var(--control-h); height: var(--control-h-xs); border-width: 1px; border-color: var(--control-border); }
+.course-card__move .icon-button { width: var(--control-h-sm); height: var(--control-h-xs); border-width: 1px; border-color: var(--control-border); }
 
 .planning-actions { position: sticky; z-index: 10; bottom: 18px; width: fit-content; margin: var(--space-5) 0 0 auto; padding: var(--space-2); border: var(--border); border-radius: var(--radius-lg); background: var(--paper); box-shadow: var(--shadow-hard); display: flex; gap: var(--space-2); }
 
 /* Vista completa: todo el plan en una pantalla */
-.semester-board--overview { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: var(--space-2); }
+.semester-board--overview { grid-template-columns: repeat(var(--semesters, 8), minmax(0, 1fr)); gap: var(--space-2); }
 .semester-board--overview .semester-column { border-top-width: 4px; }
 .semester-board--overview .semester-column__header { min-height: 0; padding: var(--space-2) var(--space-2); flex-direction: column; align-items: flex-start; gap: 0; }
 .semester-board--overview .semester-column__header h2 { font-size: var(--text-xs); }
@@ -74,12 +74,12 @@
 
 @media (max-width: 1080px) {
     .semester-board { grid-template-columns: repeat(2, minmax(230px, 1fr)); }
-  .semester-board--overview { grid-template-columns: repeat(8, 118px); overflow-x: auto; }
+  .semester-board--overview { grid-template-columns: repeat(var(--semesters, 8), 118px); overflow-x: auto; }
 }
 
 @media (max-width: 780px) {
   .semester-board { grid-template-columns: 1fr; }
-  .semester-board--overview { grid-template-columns: repeat(8, 118px); }
+  .semester-board--overview { grid-template-columns: repeat(var(--semesters, 8), 118px); }
   .planning-actions { bottom: 80px; }
   .course-card { cursor: default; }
 }
@@ -95,3 +95,9 @@
 .english-counter { display: inline-flex; align-items: center; gap: var(--space-1); padding: 0 var(--space-3); min-height: var(--control-h-sm); border: 1px solid var(--control-border); border-radius: var(--radius-sm); font-size: var(--text-sm); font-weight: 700; }
 .english-counter.is-complete { border-color: var(--positive); color: var(--positive); }
 .course-card__english { font-size: var(--text-xs); font-weight: 700; }
+
+.course-card.is-drop-before, .mini-card.is-drop-before { box-shadow: 0 -6px 0 -2px var(--orange); }
+.course-card.is-drop-after, .mini-card.is-drop-after { box-shadow: 0 6px 0 -2px var(--orange); }
+
+.planning-add { margin-top: var(--space-4); display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-3); }
+.planning-add__note { color: var(--muted); font-size: var(--text-sm); font-weight: 700; }

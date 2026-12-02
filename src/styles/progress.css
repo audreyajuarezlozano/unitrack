@@ -8,7 +8,7 @@
 .progress-copy h2 { margin: 0 0 var(--space-2); font-size: var(--text-xl); letter-spacing: -.035em; }
 .progress-copy p { margin: 0; line-height: 1.65; font-size: var(--text-md); }
 
-.metric-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-4); margin: var(--space-4) 0; }
+.metric-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: var(--space-4); margin: var(--space-4) 0; }
 .metric-card { padding: var(--space-4); border: var(--border); border-top: 7px solid var(--talleres); border-radius: var(--radius-lg); background: var(--paper); display: grid; gap: var(--space-1); }
 .metric-card:nth-child(2) { border-top-color: var(--electivas); }
 .metric-card:nth-child(3) { border-top-color: var(--humanidades); }

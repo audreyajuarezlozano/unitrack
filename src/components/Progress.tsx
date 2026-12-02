@@ -1,9 +1,12 @@
 import type { CSSProperties } from 'react'
-import { BLOCK_LABELS, displayName, englishCount, ENGLISH_REQUIRED, formatCredits, STATUS_LABELS as ALL_STATUS_LABELS, totalsByBlock } from '../plan'
+import { BLOCK_LABELS, displayName, lastPendingSemester, englishCount, ENGLISH_REQUIRED, formatCredits, STATUS_LABELS as ALL_STATUS_LABELS, totalsByBlock } from '../plan'
 import type { Course, CourseStatus } from '../types'
 
 export interface ProgressProps {
   courses: Course[]
+  semester: number
+  /** Semestres que tiene el plan (incluye los vacíos que el alumno agregó). */
+  planLength: number
   onBack: () => void
 }
 
@@ -13,8 +16,10 @@ const STATUS_LABELS: Record<CourseStatus, string> = {
   pendiente: 'Pendientes',
 }
 
-export function Progress({ courses, onBack }: ProgressProps) {
+export function Progress({ courses, semester, planLength, onBack }: ProgressProps) {
   const plan = courses
+  // El último semestre del plan cuenta, aunque los semestres que agregaste todavía estén vacíos.
+  const finalSemester = Math.max(lastPendingSemester(plan), planLength > 8 ? planLength : 0)
   const totalCredits = plan.reduce((sum, course) => sum + course.credits, 0)
   const completedCredits = plan.filter((course) => course.status === 'cursada').reduce((sum, course) => sum + course.credits, 0)
   const currentCredits = plan.filter((course) => course.status === 'en-curso').reduce((sum, course) => sum + course.credits, 0)
@@ -58,6 +63,7 @@ export function Progress({ courses, onBack }: ProgressProps) {
       <div className="metric-grid">
         <article className="metric-card"><span>Créditos completados</span><strong>{formatCredits(completedCredits)}</strong><small>de {formatCredits(totalCredits)} totales</small></article>
         <article className="metric-card"><span>Créditos pendientes</span><strong>{formatCredits(pendingCredits)}</strong><small>incluye {formatCredits(currentCredits)} en curso</small></article>
+        <article className="metric-card"><span>Semestres restantes</span><strong>{Math.max(0, finalSemester - semester)}</strong><small>{finalSemester === 0 ? 'Plan completado' : `terminas en el semestre ${finalSemester}`}</small></article>
         <article className="metric-card"><span>Materias en inglés</span><strong>{englishCount(plan)}</strong><small>de {ENGLISH_REQUIRED} requeridas</small></article>
         <article className="metric-card"><span>Materias cursadas</span><strong>{plan.filter((course) => course.status === 'cursada').length}</strong><small>de {plan.length} materias</small></article>
       </div>

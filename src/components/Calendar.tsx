@@ -12,6 +12,13 @@ import SignalIcon from './SignalIcon'
 
 type CalendarView = 'semestre' | 'mes' | 'semana' | 'dia'
 
+const VIEWS: { id: CalendarView; label: string }[] = [
+  { id: 'semestre', label: 'Semestre' },
+  { id: 'mes', label: 'Mes' },
+  { id: 'semana', label: 'Semana' },
+  { id: 'dia', label: 'Día' },
+]
+
 const WEEKDAYS_SHORT = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom']
 
 /** Colores del evento: se pasan como variables CSS para que cada tipo tenga el suyo. */
@@ -161,15 +168,12 @@ export default function Calendar() {
       </header>
 
       <div className="calendar-toolbar">
-        <label className="calendar-view-select">
-          <span className="sr-only">Vista del calendario</span>
-          <select value={view} onChange={(event) => setView(event.target.value as CalendarView)}>
-            <option value="semestre">Semestre</option>
-            <option value="mes">Mes</option>
-            <option value="semana">Semana</option>
-            <option value="dia">Día</option>
-          </select>
-        </label>
+        <fieldset className="segmented-control">
+          <legend className="sr-only">Vista del calendario</legend>
+          {VIEWS.map((item) => (
+            <button key={item.id} className={view === item.id ? 'is-active' : ''} type="button" aria-pressed={view === item.id} onClick={() => setView(item.id)}>{item.label}</button>
+          ))}
+        </fieldset>
 
         {view !== 'semestre' && (
           <div className="calendar-period-nav" aria-label="Navegar por periodos">

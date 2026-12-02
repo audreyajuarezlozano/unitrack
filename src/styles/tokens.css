@@ -18,6 +18,7 @@
   - Controles (botones, campos, selectores): --control-h; compactos --control-h-sm; diminutos --control-h-xs.
     Botones y campos que están juntos en una pantalla miden lo mismo, sin tamaños propios por pantalla.
   - Títulos de página: siempre `.page-heading` con `.eyebrow` y un <h1> (mismo tamaño y alineación en todas las páginas).
+  - Cambiar de vista (Detalle/Completa, Semestre/Mes/Semana/Día): siempre `.segmented-control`, nunca un menú desplegable.
   - Encabezados de calendarios y meses: `.band` (franja negra, texto blanco centrado).
   - Colores y esquinas: solo variables de este archivo. Una excepción se marca con el comentario "style-ok: motivo".
 */
